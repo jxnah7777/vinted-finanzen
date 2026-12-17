@@ -1,0 +1,45 @@
+name: Vinted Auto-Sync
+
+on:
+  schedule:
+    - cron: '*/15 * * * *' # läuft alle 15 Minuten kostenlos in der Cloud
+  workflow_dispatch:       # erlaubt auch manuelles Starten per Klick
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo laden
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Mails abrufen & ledger.json aktualisieren
+        env:
+          JONAH_EMAIL: ${{ secrets.JONAH_EMAIL }}
+          JONAH_PASS: ${{ secrets.JONAH_PASS }}
+          MATS_EMAIL: ${{ secrets.MATS_EMAIL }}
+          MATS_PASS: ${{ secrets.MATS_PASS }}
+        run: python cloud_sync.py
+
+      - name: Änderungen im Repo speichern
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add ledger.json web_app/ledger.json web_app/index.html
+          git diff --staged --quiet || (git commit -m "Auto-Update ledger" && git push)
+
+      - name: Live auf Netlify deployen
+        uses: nwtgck/actions-netlify@v3.0
+        with:
+          publish-dir: './web_app'
+          production-deploy: true
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
