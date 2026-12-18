@@ -28,6 +28,11 @@ OFFER_PATTERNS = [
     r"new offer",
     r"made an offer",
     r"counteroffer",
+    r"wurde soeben favorisiert",
+    r"favorisiert",
+    r"angebot wurde abgelehnt",
+    r"abgelehnt",
+    r"offer declined",
 ]
 
 SALE_PATTERNS = [
