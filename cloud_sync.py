@@ -66,6 +66,9 @@ def load_sync_namespace() -> dict[str, Any]:
         "parsedate_to_datetime": parsedate_to_datetime,
         "Path": Path,
     }
+    import email.message as _email_message
+    ns["email"] = email
+    ns["email"].message = _email_message
     exec(code, ns)
     return ns
 
