@@ -1,0 +1,1330 @@
+[
+  {
+    "type": "verkauf",
+    "amount": 87.0,
+    "title": "Chuck Taylor Throwback Archive Leaf Camo",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.05.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Hoodie mit Kapuze M",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "21.09.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Hoodie mit Kapuze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "20.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 9.0,
+    "title": "Uhr | Silber Blau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "22.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 40.0,
+    "title": "O’Neal Helm | M | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "24.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 9.0,
+    "title": "Addiletten | schwarz weiß | 42/43",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "25.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 13.0,
+    "title": "Dein Artikel wurde gekauft!",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "26.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 4.0,
+    "title": "Slides | Schwarz | 46-47",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "02.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.5,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.5,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "04.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "04.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 30.0,
+    "title": "2",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "05.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze | Muster | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "06.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Mütze | Muster | Weiß",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "06.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Mütze | Muster | Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "10.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 13.0,
+    "title": "Mütze | Muster | Grau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "10.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Auto | Sammlerstück | Grün",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "Fox Hose & Oberteil | Cycling",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "14.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 31.0,
+    "title": "100% Brille | Donut Design",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "15.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.3,
+    "title": "Mütze | Muster | Grau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 11.0,
+    "title": "Absatz Schuhe | Silber",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.3,
+    "title": "Mütze | Muster | Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "18.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Mütze, Muster Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "19.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 36.0,
+    "title": "Vicinity | Akimbo Lows | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "19.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 14.0,
+    "title": "Mütze, Muster schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "20.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 10.0,
+    "title": "Nike Pro | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "20.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "Schal | Muster | Beige",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "22.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Mütze | Muster | Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "23.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 19.99,
+    "title": "Mütze | Muster | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "27.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 39.99,
+    "title": "Mütze in Lila",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "28.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 38.5,
+    "title": "Mütze in Lila",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "28.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Braune Mütze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 43.5,
+    "title": "Ski Jacke",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Dein Artikel wurde gekauft!",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 4.0,
+    "title": "Camo Shorts",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "01.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 44.99,
+    "title": "Arc'teryx Beanie Mütze – Grau / Gorpcore Outdoor Streetwear",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 37.0,
+    "title": "Arc'teryx Mütze, schwarz grau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "05.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 25.99,
+    "title": "Hollister Zipper Hoodie – Hellgrau Meliert / Creme",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "06.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 26.99,
+    "title": "Abercrombie & Fitch Zipper Hoodie – Creme",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "07.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 33.99,
+    "title": "Hollister Steppweste mit Kapuze in Schwarz – Damengröße M",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "08.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 19.99,
+    "title": "Beanie / Mütze – Schwarz / Weiß",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "08.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Voggenreiter Special Edition Gitarre",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 25.99,
+    "title": "Hollister Zip-Hoodie / Sweatjacke in Türkisblau – Damengröße L (Surf Open California)",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 9.0,
+    "title": "Sporty T-Shirt – Schwarz / Rosa",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 79.99,
+    "title": "Polo Ralph Lauren Daunen- / Steppjacke – Schwarz mit rotem Logo",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "12.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 28.0,
+    "title": "Superdry Damen Jacke – Sportlich & Warm",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "12.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 7.0,
+    "title": "Schwarzes Archive / Y2K Oberteil mit coolem Print – Vintage / Grunge Style",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Braune Strickmütze mit Muster – Beanie / Wintermütze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 4.8,
+    "title": "Schwarze Jeans – Zeitlos, Lässig & Vielseitig Kombinierbar",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 3.0,
+    "title": "Tommy Jeans x Coca-Cola Collab T-Shirt – Weiß & Rot – Limited Edition",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "14.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 59.99,
+    "title": "Paul Frank Hoodie in Rot – Julius Affe Print – Y2K / Sold Out",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Braune Strickmütze / Beanie mit Muster – Cozy & Vintage",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 24.0,
+    "title": "Nike Sportswear Tech Fleece Zip-Hoodie / Sweatjacke – Sportlich & Modern",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 19.99,
+    "title": "VGS Special Edition Classic Konzertgitarre (Set inkl. Stimmgerät, Ständer & Tasche)",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Blauer Hollister Pullover / Sweater mit süßem Hunde-Motiv – Cozy & Lässig",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Hollister Steppweste / Puffer Weste mit pinkem Logo-Detail – Y2K & Cozy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.5,
+    "title": "Strickmütze / Beanie im UK Flaggen Design (Union Jack) Retro Indie Sleaze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "Y2K Hysteric Glamour Style Hose – Flügel-Stickerei & Glitzersteine – Damen Gr. XS",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 29.99,
+    "title": "HV Polo Zip-Hoodie mit Plüschfutter – Dunkelblau / Schwarz – Equestrian & Preppy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 35.0,
+    "title": "Vintage Esprit (ESP 68) Blouson / Übergangsjacke in Braun – Kariertes Innenfutter – Y2K",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 23.99,
+    "title": "Hollister Archive Jacke in Creme – Damen Gr. S – Y2K & Cozy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 38.0,
+    "title": "Hollister Zip-Hoodie in Dunkelgrau mit dickem Plüschfutter – Damen Gr. S – Super Cozy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 24.5,
+    "title": "Nike Tech",
+    "owner": "Jonah",
+    "source": "powershell",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 25,
+    "title": "Testkauf Jonah",
+    "owner": "Jonah",
+    "source": "cli",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 33.35,
+    "title": "Ralph Lauren Strickpullover",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 10.54,
+    "title": "Weste dunkelblau HV Polo S wie neu",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 24.95,
+    "title": "Paul Frank x Bershka Hoodie",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 11.3,
+    "title": "y2k ROMWE flared jeans mit strass & engelsflügeln (XS)",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 14.45,
+    "title": "esprit jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.2,
+    "title": "Sweater",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 21.7,
+    "title": "Pufferjacke mit Kapuze - Winterjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 22.85,
+    "title": "Adidas Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 30.2,
+    "title": "North Face Puffer Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 11.3,
+    "title": "Superdry Winterjacke Fellkragen",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.55,
+    "title": "Warme Weste",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 24.95,
+    "title": "Carhartt Active Jacket New York Yankees - Beige/Braun - Gr. M",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.14,
+    "title": "Hollister Pullover mit süßem Hundemotiv",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 20.7,
+    "title": "Polo Ralph Lauren Hausschuhe Neu, 37",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 19.7,
+    "title": "Paul Frank Tasche",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.14,
+    "title": "Hollister Pullover",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 10.0,
+    "title": "Esprit vintage jeans",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 7.1,
+    "title": "Hollister Zipper mit Kapuze",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 11.3,
+    "title": "Weste (Sendung zugestellt)",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 51.2,
+    "title": "Ralph Lauren Pufferjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 24.95,
+    "title": "Northface Winterjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 7.0,
+    "title": "Sweatshirt Jacke Hollister",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 8.05,
+    "title": "Weste Hollister",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 5.8,
+    "title": "Hollister Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.2,
+    "title": "Weiße Sweatshirt Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 10.25,
+    "title": "Adidas Trainingsjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 26.99,
+    "title": "Esprit Weste / Plüschweste in Creme – Damen Gr. 34 – Cozy & Clean Girl",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "2000er Jacket | Black | Y2K | Archive | no Faith Studios",
+    "owner": "Mats",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 15.0,
+    "title": "Winterjacke von Hollister",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 11.0,
+    "title": "Hollister Steppjacke Gr.L",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 8.0,
+    "title": "Adidas Jacke",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 15.0,
+    "title": "Damen Biker Jacke Wellensteyn",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 29.0,
+    "title": "Adidas | Jacke | 2000er | Retro | Y2K | Archive",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 27.0,
+    "title": "Superdry | Gestreift | Sweater | 2000er | Retro | Archive | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 33.0,
+    "title": "Wellensteyn | Jacket | Black | 2000er | Archive | Retro |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 39.99,
+    "title": "Hollister | Black | Jacket | Fell | 2000er | Retro | Archive | Y2K |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 8.0,
+    "title": "Pinke Adidas Trainingsjacke",
+    "owner": "Mats",
+    "source": "email",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 10.0,
+    "title": "Winterjacke",
+    "owner": "Mats",
+    "source": "email",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 45.0,
+    "title": "ralphlauren jacke puffer",
+    "owner": "Mats",
+    "source": "email",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Hollister | Blau | 2000er | Retro | Archive | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 13.0,
+    "title": "Auto | Sammlerstück | Grün",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "26.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 13.0,
+    "title": "Mütze | Y2k | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "26.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze mit UK Flagge",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze schwarz mit einem Muster",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.85,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Mats",
+    "source": "email",
+    "date": "02.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze | Braun | Muster",
+    "owner": "Mats",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Mats",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 10.0,
+    "title": "Vintage | Sport | T-Shirt",
+    "owner": "Mats",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Polo | Weiß | Vintage",
+    "owner": "Mats",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Mütze | Muster weiß",
+    "owner": "Mats",
+    "source": "email",
+    "date": "04.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 10.0,
+    "title": "Pullover | Schwarz | Vintage",
+    "owner": "Mats",
+    "source": "email",
+    "date": "04.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Hemd | kariert | vintage",
+    "owner": "Mats",
+    "source": "email",
+    "date": "04.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Mütze | Muster | Lila",
+    "owner": "Mats",
+    "source": "email",
+    "date": "11.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 40.0,
+    "title": "Sipper | Vintage | Japan Style",
+    "owner": "Mats",
+    "source": "email",
+    "date": "11.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 29.0,
+    "title": "Zipper | Y2K | Vintage",
+    "owner": "Mats",
+    "source": "email",
+    "date": "13.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 1.0,
+    "title": "Polo T-Shirts | Bundle | Vintage | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "16.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 1.0,
+    "title": "Vintage | Polo T-Shirts | Bundle",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Vintage | Soccer | Zipper | blau |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "17.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 26.0,
+    "title": "Vintage | Polo T-Shirts | Bundle",
+    "owner": "Mats",
+    "source": "email",
+    "date": "18.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Mütze | Muster | weiß",
+    "owner": "Mats",
+    "source": "email",
+    "date": "19.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 30.0,
+    "title": "Hollister | Vintage | Zipper | Y2k",
+    "owner": "Mats",
+    "source": "email",
+    "date": "19.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 48.0,
+    "title": "Carhart | Vintage | Retro | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "20.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.3,
+    "title": "Beanie | Vintage | Grau | Muster",
+    "owner": "Mats",
+    "source": "email",
+    "date": "21.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.99,
+    "title": "Polo Ralph Lauren | Langarm | Vintage | Y2K |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "22.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 1.0,
+    "title": "T-Shirt Bundle | Ralph Lauren | gestreift",
+    "owner": "Mats",
+    "source": "email",
+    "date": "23.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.99,
+    "title": "Polo | T-Shirt | gestreift | Vintage | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "23.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 14.0,
+    "title": "Mütze | Muster | Lila",
+    "owner": "Mats",
+    "source": "email",
+    "date": "24.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 30.0,
+    "title": "Beanie | Gelb | Muster |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "24.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 35.0,
+    "title": "Mütze | Schwarz | Muster",
+    "owner": "Mats",
+    "source": "email",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 39.99,
+    "title": "Beanie | Schwarz | Muster",
+    "owner": "Mats",
+    "source": "email",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 30.0,
+    "title": "Vintage | Fell | Blau | Hollister | Retro |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 34.99,
+    "title": "Vintage | Fell | Retro | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "26.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 26.0,
+    "title": "Zipper | Blau | Vintage | Y2K | Retro",
+    "owner": "Mats",
+    "source": "email",
+    "date": "26.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 39.99,
+    "title": "Beanie | Lila | Muster",
+    "owner": "Mats",
+    "source": "email",
+    "date": "28.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 12.0,
+    "title": "Manchester-United | Retro | Vintage | Sport | Jacket",
+    "owner": "Mats",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 35.0,
+    "title": "Vintage | Alfrec Eden | Pull-over | Blau",
+    "owner": "Mats",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.99,
+    "title": "Mütze | Muster | Beanie",
+    "owner": "Mats",
+    "source": "email",
+    "date": "30.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 75.0,
+    "title": "2",
+    "owner": "Mats",
+    "source": "email",
+    "date": "01.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 40.0,
+    "title": "Hollister | Fell | Hysteric Glamour | Retro | Vintage | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "01.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 45.99,
+    "title": "Beanie | Schwarz | Muster",
+    "owner": "Mats",
+    "source": "email",
+    "date": "02.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 30.0,
+    "title": "Hysteric Glamour | Fell | Abercrombi & Fitch | Y2K | Vintage | Retro",
+    "owner": "Mats",
+    "source": "email",
+    "date": "02.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 31.5,
+    "title": "Haysteric Glamour | Fell | Abercrombi & Fitch | Retro | Vintage",
+    "owner": "Mats",
+    "source": "email",
+    "date": "02.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 14.0,
+    "title": "Polo Ralpph Lauren | T-Shirt | Retro | Vintage | Y2K | Hysteric Glamour",
+    "owner": "Mats",
+    "source": "email",
+    "date": "03.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 40.0,
+    "title": "Hysterie Glamour | Hollister | Fell | Vintage | Retro | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "05.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 67.5,
+    "title": "Hysteric Glamour | Hollister | Winterjacke | Fell | Retro | Vintage | Y2k",
+    "owner": "Mats",
+    "source": "email",
+    "date": "06.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 13.0,
+    "title": "Adidas | Sport Jacke | Retro | Vintage |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "06.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 27.0,
+    "title": "Pullover | Vintage | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Hollister | Fell | Rot | Vintage | Y2K | Retro | Hysteric Glamour",
+    "owner": "Mats",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 28.0,
+    "title": "Hysteric Glamour | Abercrombi & Fitch | Fell | Retro | Y2K | Archive",
+    "owner": "Mats",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 24.0,
+    "title": "Hysteric Glamour | Hollister | Fell | Y2K | Retro |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "11.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 35.0,
+    "title": "Hysteric Glamour | Lacoste | Vintage | Pull-over | gestreift | Y2K | Retro",
+    "owner": "Mats",
+    "source": "email",
+    "date": "12.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "Hysteric Glamour | Zipper | Abercrombi & Fitch | Fell | Retro | Vintage",
+    "owner": "Mats",
+    "source": "email",
+    "date": "14.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 8.0,
+    "title": "Hysteric Glamour | Jacke | Nike | Retro | Y2K |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "14.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 9.99,
+    "title": "Vintage | Archive | Retro | Hose | Braun/Grün",
+    "owner": "Mats",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 41.4,
+    "title": "Abercrombi & Fitch | Fell | Hysteric Glamour | Retro | Archive | Y2K | 2000‘s Style |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 7.0,
+    "title": "Polo | Lacoste | Hysteric Glamour | Rot |",
+    "owner": "Mats",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 5.0,
+    "title": "Ralph Lauren | Polo | Orange | 2000‘s | Retro | Y2K",
+    "owner": "Mats",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 3.0,
+    "title": "Dickies| T-Shirt | Lila | Hysteric Glamour | Retro | Archive",
+    "owner": "Mats",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 29.99,
+    "title": "Vintage | Y2K | Jacke | Black | Adidas | Hysteric Glamour | No Faith Studios",
+    "owner": "Mats",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 6.0,
+    "title": "Superdry Sweatjacke M",
+    "owner": "Mats",
+    "source": "email",
+    "date": "16.12.2026"
+  }
+]

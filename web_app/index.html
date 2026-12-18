@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinted Finance Ledger • Jonah & Mats</title>
+  <style>
+    :root {
+      --bg: #0b101b; --card: #121a2b; --card-2: #172136;
+      --text: #f1f5f9; --muted: #94a3b8; --line: rgba(148, 163, 184, 0.16);
+      --green: #10b981; --red: #f43f5e; --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #090d16 0%, var(--bg) 100%);
+      color: var(--text); padding: 20px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, select, input {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 14px; font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.active { background: var(--accent); color: #06101c; border-color: var(--accent); }
+    button.primary { background: var(--green); color: #051610; border-color: var(--green); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .val { font-size: 1.55rem; font-weight: 700; margin-top: 6px; }
+    .pos { color: var(--green); } .neg { color: var(--red); }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .form-row input, .form-row select { flex: 1 1 150px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .toolbar input { flex: 1 1 220px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .b-buy { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+    .b-sell { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .del { background: transparent; border: none; color: var(--muted); padding: 4px 8px; }
+    .del:hover { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Vinted Finance Ledger • Jonah &amp; Mats</h1>
+        <div class="sub" id="statusText">Wird geladen...</div>
+      </div>
+      <div class="tabs" id="accountTabs">
+        <button type="button" data-acc="ALL" class="active">Alle Konten</button>
+        <button type="button" data-acc="Jonah">Jonah</button>
+        <button type="button" data-acc="Mats">Mats</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card"><div class="label">Gesamtgewinn (Netto)</div><div class="val" id="kpiProfit">+0.00 €</div><div class="sub" id="kpiRoi">ROI: 0.0%</div></div>
+      <div class="card"><div class="label">Einnahmen (Verkäufe)</div><div class="val pos" id="kpiEarned">+0.00 €</div><div class="sub" id="kpiSellCount">0 Verkäufe</div></div>
+      <div class="card"><div class="label">Ausgaben (Käufe)</div><div class="val neg" id="kpiSpent">-0.00 €</div><div class="sub" id="kpiBuyCount">0 Käufe</div></div>
+      <div class="card"><div class="label">Buchungen gesamt</div><div class="val" id="kpiTotal">0</div><div class="sub">Live-Historie</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card"><div class="label">Konto Jonah</div><div class="val" id="jonahProfit">+0.00 €</div><div class="sub" id="jonahDetail">Einnahmen: 0.00 € • Ausgaben: 0.00 €</div></div>
+      <div class="card"><div class="label">Konto Mats</div><div class="val" id="matsProfit">+0.00 €</div><div class="sub" id="matsDetail">Einnahmen: 0.00 € • Ausgaben: 0.00 €</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="label">Schnellbuchung (Kauf / Verkauf)</div>
+      <form class="form-row" id="addForm">
+        <select id="typeInp"><option value="kauf">Kauf (-)</option><option value="verkauf">Verkauf (+)</option></select>
+        <select id="ownerInp"><option value="Jonah">Jonah</option><option value="Mats">Mats</option></select>
+        <input id="amountInp" type="number" step="0.01" min="0" placeholder="Betrag in € (z.B. 24.50)" required />
+        <input id="titleInp" type="text" placeholder="Artikel / Notiz" required />
+        <input id="dateInp" type="text" placeholder="Datum TT.MM.JJJJ" />
+        <button type="submit" class="primary">Buchen</button>
+      </form>
+      <div class="sub" style="margin-top:12px;">
+        <button type="button" id="exportBtn" style="padding:6px 10px;">JSON Export</button>
+        <button type="button" id="importBtn" style="padding:6px 10px;">JSON Import</button>
+        <button type="button" id="resetDefaultBtn" style="padding:6px 10px;">Alle alten Daten laden</button>
+        <input type="file" id="fileInp" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input id="searchInp" type="search" placeholder="Suche nach Artikel, Datum oder Person..." />
+        <select id="filterType"><option value="ALL">Alle Typen</option><option value="kauf">Nur Käufe</option><option value="verkauf">Nur Verkäufe</option></select>
+      </div>
+      <table>
+        <thead><tr><th>Typ</th><th>Konto</th><th>Artikel</th><th>Datum</th><th>Betrag</th><th></th></tr></thead>
+        <tbody id="rowsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script id="embedded-ledger" type="application/json">
+[
+  {
+    "type": "verkauf",
+    "amount": 87.0,
+    "title": "Chuck Taylor Throwback Archive Leaf Camo",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.05.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Hoodie mit Kapuze M",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "21.09.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Hoodie mit Kapuze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "20.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 9.0,
+    "title": "Uhr | Silber Blau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "22.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 40.0,
+    "title": "O’Neal Helm | M | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "24.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 9.0,
+    "title": "Addiletten | schwarz weiß | 42/43",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "25.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 13.0,
+    "title": "Dein Artikel wurde gekauft!",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "26.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 4.0,
+    "title": "Slides | Schwarz | 46-47",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.10.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "02.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.5,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.5,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "04.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Mütze | Muster | Braun",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "04.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 30.0,
+    "title": "2",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "05.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Mütze | Muster | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "06.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Mütze | Muster | Weiß",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "06.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Mütze | Muster | Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "10.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 13.0,
+    "title": "Mütze | Muster | Grau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "10.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Auto | Sammlerstück | Grün",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "Fox Hose & Oberteil | Cycling",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "14.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 31.0,
+    "title": "100% Brille | Donut Design",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "15.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.3,
+    "title": "Mütze | Muster | Grau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 11.0,
+    "title": "Absatz Schuhe | Silber",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.3,
+    "title": "Mütze | Muster | Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "18.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Mütze, Muster Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "19.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 36.0,
+    "title": "Vicinity | Akimbo Lows | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "19.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 14.0,
+    "title": "Mütze, Muster schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "20.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 10.0,
+    "title": "Nike Pro | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "20.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "Schal | Muster | Beige",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "22.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Mütze | Muster | Pink",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "23.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 19.99,
+    "title": "Mütze | Muster | Schwarz",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "27.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 39.99,
+    "title": "Mütze in Lila",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "28.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 38.5,
+    "title": "Mütze in Lila",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "28.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 16.0,
+    "title": "Braune Mütze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 43.5,
+    "title": "Ski Jacke",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Dein Artikel wurde gekauft!",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "29.11.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 4.0,
+    "title": "Camo Shorts",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "01.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 44.99,
+    "title": "Arc'teryx Beanie Mütze – Grau / Gorpcore Outdoor Streetwear",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "03.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 37.0,
+    "title": "Arc'teryx Mütze, schwarz grau",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "05.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 25.99,
+    "title": "Hollister Zipper Hoodie – Hellgrau Meliert / Creme",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "06.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 26.99,
+    "title": "Abercrombie & Fitch Zipper Hoodie – Creme",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "07.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 33.99,
+    "title": "Hollister Steppweste mit Kapuze in Schwarz – Damengröße M",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "08.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 19.99,
+    "title": "Beanie / Mütze – Schwarz / Weiß",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "08.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Voggenreiter Special Edition Gitarre",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 25.99,
+    "title": "Hollister Zip-Hoodie / Sweatjacke in Türkisblau – Damengröße L (Surf Open California)",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 9.0,
+    "title": "Sporty T-Shirt – Schwarz / Rosa",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "09.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 79.99,
+    "title": "Polo Ralph Lauren Daunen- / Steppjacke – Schwarz mit rotem Logo",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "12.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 28.0,
+    "title": "Superdry Damen Jacke – Sportlich & Warm",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "12.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 7.0,
+    "title": "Schwarzes Archive / Y2K Oberteil mit coolem Print – Vintage / Grunge Style",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Braune Strickmütze mit Muster – Beanie / Wintermütze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 4.8,
+    "title": "Schwarze Jeans – Zeitlos, Lässig & Vielseitig Kombinierbar",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "13.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 3.0,
+    "title": "Tommy Jeans x Coca-Cola Collab T-Shirt – Weiß & Rot – Limited Edition",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "14.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 59.99,
+    "title": "Paul Frank Hoodie in Rot – Julius Affe Print – Y2K / Sold Out",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 17.0,
+    "title": "Braune Strickmütze / Beanie mit Muster – Cozy & Vintage",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 24.0,
+    "title": "Nike Sportswear Tech Fleece Zip-Hoodie / Sweatjacke – Sportlich & Modern",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 19.99,
+    "title": "VGS Special Edition Classic Konzertgitarre (Set inkl. Stimmgerät, Ständer & Tasche)",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 18.0,
+    "title": "Blauer Hollister Pullover / Sweater mit süßem Hunde-Motiv – Cozy & Lässig",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.0,
+    "title": "Hollister Steppweste / Puffer Weste mit pinkem Logo-Detail – Y2K & Cozy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 15.5,
+    "title": "Strickmütze / Beanie im UK Flaggen Design (Union Jack) Retro Indie Sleaze",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 20.0,
+    "title": "Y2K Hysteric Glamour Style Hose – Flügel-Stickerei & Glitzersteine – Damen Gr. XS",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 29.99,
+    "title": "HV Polo Zip-Hoodie mit Plüschfutter – Dunkelblau / Schwarz – Equestrian & Preppy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 35.0,
+    "title": "Vintage Esprit (ESP 68) Blouson / Übergangsjacke in Braun – Kariertes Innenfutter – Y2K",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 23.99,
+    "title": "Hollister Archive Jacke in Creme – Damen Gr. S – Y2K & Cozy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 38.0,
+    "title": "Hollister Zip-Hoodie in Dunkelgrau mit dickem Plüschfutter – Damen Gr. S – Super Cozy",
+    "owner": "Jonah",
+    "source": "email",
+    "date": "17.12.2026"
+  },
+  {
+    "type": "verkauf",
+    "amount": 24.5,
+    "title": "Nike Tech",
+    "owner": "Jonah",
+    "source": "powershell",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 25,
+    "title": "Testkauf Jonah",
+    "owner": "Jonah",
+    "source": "cli",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 33.35,
+    "title": "Ralph Lauren Strickpullover",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 10.54,
+    "title": "Weste dunkelblau HV Polo S wie neu",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 24.95,
+    "title": "Paul Frank x Bershka Hoodie",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 11.3,
+    "title": "y2k ROMWE flared jeans mit strass & engelsflügeln (XS)",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 14.45,
+    "title": "esprit jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.2,
+    "title": "Sweater",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 21.7,
+    "title": "Pufferjacke mit Kapuze - Winterjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 22.85,
+    "title": "Adidas Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 30.2,
+    "title": "North Face Puffer Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 11.3,
+    "title": "Superdry Winterjacke Fellkragen",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.55,
+    "title": "Warme Weste",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 24.95,
+    "title": "Carhartt Active Jacket New York Yankees - Beige/Braun - Gr. M",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.14,
+    "title": "Hollister Pullover mit süßem Hundemotiv",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 20.7,
+    "title": "Polo Ralph Lauren Hausschuhe Neu, 37",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 19.7,
+    "title": "Paul Frank Tasche",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.14,
+    "title": "Hollister Pullover",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 10.0,
+    "title": "Esprit vintage jeans",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 7.1,
+    "title": "Hollister Zipper mit Kapuze",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 11.3,
+    "title": "Weste (Sendung zugestellt)",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 51.2,
+    "title": "Ralph Lauren Pufferjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 24.95,
+    "title": "Northface Winterjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 7.0,
+    "title": "Sweatshirt Jacke Hollister",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 8.05,
+    "title": "Weste Hollister",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 5.8,
+    "title": "Hollister Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 9.2,
+    "title": "Weiße Sweatshirt Jacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  },
+  {
+    "type": "kauf",
+    "amount": 10.25,
+    "title": "Adidas Trainingsjacke",
+    "owner": "Jonah",
+    "source": "screenshot",
+    "date": "18.12.2026"
+  }
+]
+</script>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "vinted_finance_ledger_live_v5";
+      var entries = [];
+      var activeAccount = "ALL";
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+      function todayStr() {
+        var d = new Date();
+        return pad2(d.getDate()) + "." + pad2(d.getMonth() + 1) + "." + d.getFullYear();
+      }
+      function isBuy(e) {
+        return ["kauf", "buy", "ausgabe", "expense"].indexOf(String((e && e.type) || "").toLowerCase()) !== -1;
+      }
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function getEmbeddedData() {
+        try {
+          var el = document.getElementById("embedded-ledger");
+          var parsed = JSON.parse((el && el.textContent) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+      function updateStatus() {
+        var el = document.getElementById("statusText");
+        if (el) el.textContent = entries.length + " Buchungen live • Jonah & Mats";
+      }
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (err) {}
+        updateStatus();
+        render();
+      }
+      function fmtEur(n) {
+        return Number(n || 0).toFixed(2) + " €";
+      }
+      function fmtSigned(n) {
+        var v = Number(n || 0);
+        return (v >= 0 ? "+" : "") + v.toFixed(2) + " €";
+      }
+      function calcStats(list) {
+        var buys = list.filter(isBuy);
+        var sells = list.filter(function (e) { return !isBuy(e); });
+        var spent = buys.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
+        var earned = sells.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
+        var profit = earned - spent;
+        var roi = spent > 0 ? (profit / spent) * 100 : 0;
+        return { buys: buys, sells: sells, spent: spent, earned: earned, profit: profit, roi: roi };
+      }
+      function render() {
+        var q = (document.getElementById("searchInp").value || "").trim().toLowerCase();
+        var fType = document.getElementById("filterType").value;
+        var byAcc = activeAccount === "ALL"
+          ? entries
+          : entries.filter(function (e) { return String(e.owner || "").toLowerCase() === activeAccount.toLowerCase(); });
+        var st = calcStats(byAcc);
+
+        var pEl = document.getElementById("kpiProfit");
+        pEl.textContent = fmtSigned(st.profit);
+        pEl.className = "val " + (st.profit >= 0 ? "pos" : "neg");
+        document.getElementById("kpiRoi").textContent = "ROI: " + st.roi.toFixed(1) + "%";
+        document.getElementById("kpiEarned").textContent = "+" + fmtEur(st.earned);
+        document.getElementById("kpiSellCount").textContent = st.sells.length + " Verkäufe";
+        document.getElementById("kpiSpent").textContent = "-" + fmtEur(st.spent);
+        document.getElementById("kpiBuyCount").textContent = st.buys.length + " Käufe";
+        document.getElementById("kpiTotal").textContent = String(byAcc.length);
+
+        ["Jonah", "Mats"].forEach(function (name) {
+          var subSt = calcStats(entries.filter(function (e) { return String(e.owner || "").toLowerCase() === name.toLowerCase(); }));
+          var el = document.getElementById(name.toLowerCase() + "Profit");
+          el.textContent = fmtSigned(subSt.profit);
+          el.className = "val " + (subSt.profit >= 0 ? "pos" : "neg");
+          document.getElementById(name.toLowerCase() + "Detail").textContent =
+            "Einnahmen: " + fmtEur(subSt.earned) + " • Ausgaben: " + fmtEur(subSt.spent);
+        });
+
+        var filtered = byAcc
+          .map(function (e, idx) { return { e: e, idx: idx }; })
+          .filter(function (item) {
+            var e = item.e;
+            if (fType !== "ALL") {
+              if (fType === "kauf" && !isBuy(e)) return false;
+              if (fType === "verkauf" && isBuy(e)) return false;
+            }
+            if (!q) return true;
+            var hay = [e.title || "", e.owner || "", e.date || "", e.type || ""].join(" ").toLowerCase();
+            return hay.indexOf(q) !== -1;
+          })
+          .reverse();
+
+        var tbody = document.getElementById("rowsBody");
+        tbody.innerHTML = "";
+        filtered.forEach(function (item) {
+          var e = item.e;
+          var idx = item.idx;
+          var buy = isBuy(e);
+          var amt = Math.abs(Number(e.amount || 0));
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><span class=\"badge " + (buy ? "b-buy" : "b-sell") + "\">" + (buy ? "Kauf" : "Verkauf") + "</span></td>" +
+            "<td>" + esc(e.owner || "Jonah") + "</td>" +
+            "<td>" + esc(e.title || "") + "</td>" +
+            "<td>" + esc(e.date || "") + "</td>" +
+            "<td class=\"" + (buy ? "neg" : "pos") + "\" style=\"font-weight:700;\">" + (buy ? "-" : "+") + fmtEur(amt) + "</td>" +
+            "<td><button type=\"button\" class=\"del\" title=\"Löschen\" data-idx=\"" + idx + "\">✕</button></td>";
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll(".del").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            entries.splice(Number(btn.getAttribute("data-idx")), 1);
+            save();
+          });
+        });
+      }
+
+      async function load() {
+        var embedded = getEmbeddedData();
+        var loaded = embedded;
+        try {
+          var res = await fetch("./ledger.json?ts=" + Date.now(), { cache: "no-store" });
+          if (res.ok) {
+            var remote = await res.json();
+            if (Array.isArray(remote) && remote.length >= embedded.length) {
+              loaded = remote;
+            }
+          }
+        } catch (err) {}
+        entries = loaded;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (err) {}
+        document.getElementById("dateInp").value = todayStr();
+        updateStatus();
+        render();
+      }
+
+      document.querySelectorAll("#accountTabs button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#accountTabs button").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          activeAccount = btn.getAttribute("data-acc");
+          render();
+        });
+      });
+
+      document.getElementById("addForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var amount = parseFloat(document.getElementById("amountInp").value);
+        var title = (document.getElementById("titleInp").value || "").trim();
+        if (!(amount > 0) || !title) return;
+        entries.push({
+          type: document.getElementById("typeInp").value,
+          owner: document.getElementById("ownerInp").value,
+          amount: amount,
+          title: title,
+          date: (document.getElementById("dateInp").value || "").trim() || todayStr(),
+          source: "manual"
+        });
+        document.getElementById("amountInp").value = "";
+        document.getElementById("titleInp").value = "";
+        save();
+      });
+
+      document.getElementById("searchInp").addEventListener("input", render);
+      document.getElementById("filterType").addEventListener("change", render);
+
+      document.getElementById("exportBtn").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "ledger.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("importBtn").addEventListener("click", function () {
+        document.getElementById("fileInp").click();
+      });
+
+      document.getElementById("fileInp").addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || "[]"));
+            if (Array.isArray(parsed)) {
+              entries = parsed;
+              save();
+            }
+          } catch (err) {}
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("resetDefaultBtn").addEventListener("click", function () {
+        entries = getEmbeddedData();
+        save();
+      });
+
+
+      setInterval(async function () {
+        try {
+          var res = await fetch("./ledger.json?ts=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) return;
+          var remote = await res.json();
+          if (!Array.isArray(remote)) return;
+          if (JSON.stringify(remote) !== JSON.stringify(entries)) {
+            entries = remote;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (err) {}
+            updateStatus();
+            render();
+          }
+        } catch (err) {}
+      }, 10000);
+
+      load();
+    })();
+  </script>
+</body>
+</html>
