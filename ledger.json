@@ -760,14 +760,6 @@
         "date":  "18.12.2026"
     },
     {
-        "date":  "15.12.2026",
-        "type":  "kauf",
-        "amount":  7.0,
-        "title":  "Dein Artikel Vintage Supply Hoodie in Schwarz mit coolem Archive-Muster – Streetwear / Y2K wurde soeben favorisiert",
-        "owner":  "Jonah",
-        "source":  "email_imap"
-    },
-    {
         "type":  "kauf",
         "amount":  8.05,
         "title":  "Weste Hollister",
@@ -794,14 +786,6 @@
     {
         "date":  "08.12.2026",
         "type":  "kauf",
-        "amount":  17.6,
-        "title":  "Rückerstattung für \"Jacke Ralph Lauren\" erfolgreich",
-        "owner":  "Jonah",
-        "source":  "email_imap"
-    },
-    {
-        "date":  "08.12.2026",
-        "type":  "kauf",
         "amount":  8.18,
         "title":  "Dein Beleg für „Giubbino the North Face uomo“",
         "owner":  "Jonah",
@@ -816,14 +800,6 @@
         "source":  "email_imap"
     },
     {
-        "date":  "08.12.2026",
-        "type":  "kauf",
-        "amount":  24.0,
-        "title":  "Dein Angebot wurde abgelehnt: Fred Perry Jacke",
-        "owner":  "Jonah",
-        "source":  "email_imap"
-    },
-    {
         "date":  "09.12.2026",
         "type":  "kauf",
         "amount":  25.99,
@@ -834,40 +810,8 @@
     {
         "date":  "12.12.2026",
         "type":  "kauf",
-        "amount":  32.99,
-        "title":  "Dein Artikel Superdry Damen Jacke – Sportlich \u0026 Warm wurde soeben favorisiert",
-        "owner":  "Jonah",
-        "source":  "email_imap"
-    },
-    {
-        "date":  "12.12.2026",
-        "type":  "kauf",
         "amount":  10.2,
         "title":  "Dein Beleg für „Sweatjacke“",
-        "owner":  "Jonah",
-        "source":  "email_imap"
-    },
-    {
-        "date":  "13.12.2026",
-        "type":  "kauf",
-        "amount":  39.99,
-        "title":  "Dein Artikel Karl Kani College- / Varsity-Jacke in Kunstleder-Optik – Gr. S wurde soeben favorisiert",
-        "owner":  "Jonah",
-        "source":  "email_imap"
-    },
-    {
-        "date":  "13.12.2026",
-        "type":  "kauf",
-        "amount":  18.99,
-        "title":  "Dein Artikel Braune Strickmütze mit Muster – Beanie / Wintermütze wurde soeben favorisiert",
-        "owner":  "Jonah",
-        "source":  "email_imap"
-    },
-    {
-        "date":  "15.12.2026",
-        "type":  "kauf",
-        "amount":  29.99,
-        "title":  "Dein Artikel Nike Sportswear Tech Fleece Zip-Hoodie / Sweatjacke – Sportlich \u0026 Modern wurde soeben favorisiert",
         "owner":  "Jonah",
         "source":  "email_imap"
     },
