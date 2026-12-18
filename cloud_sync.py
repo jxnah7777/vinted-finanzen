@@ -1,114 +1,311 @@
-import os, json, re, imaplib, email, pathlib
+import email
 from email.header import decode_header
-from datetime import datetime
+from email.utils import parsedate_to_datetime
+import html as html_lib
+import imaplib
+import json
+import os
+import re
+from datetime import datetime, timezone
 
-LEDGER = pathlib.Path("ledger.json")
-WEB_LEDGER = pathlib.Path("web_app/ledger.json")
-INDEX_HTML = pathlib.Path("web_app/index.html")
-PROCESSED = pathlib.Path("processed_emails.json")
+LEDGER_FILE = "ledger.json"
+WEB_LEDGER_FILE = os.path.join("web_app", "ledger.json")
+WEB_INDEX_FILE = os.path.join("web_app", "index.html")
+PROCESSED_FILE = "processed_emails.json"
 
-ACCOUNTS = [
-    {"owner": "Jonah", "email": os.getenv("JONAH_EMAIL", ""), "password": os.getenv("JONAH_PASS", "")},
-    {"owner": "Mats",  "email": os.getenv("MATS_EMAIL", ""),  "password": os.getenv("MATS_PASS", "")},
+IMAP_HOST = os.getenv("IMAP_HOST", "imap.gmail.com")
+MAX_MAILS_PER_ACCOUNT = int(os.getenv("MAX_MAILS_PER_ACCOUNT", "250"))
+
+SALE_PATTERNS = [
+    r"dein artikel wurde gekauft",
+    r"du hast einen artikel verkauft",
+    r"artikel verkauft",
+    r"verkauft!",
+    r"versandschein",
+    r"paket versenden",
+    r"verkauf bestätigt",
+    r"your item was sold",
+    r"you sold an item",
+    r"item sold",
 ]
 
-def dec(val):
-    if not val:
+BUY_PATTERNS = [
+    r"bestellung bestätigt",
+    r"deine bestellung",
+    r"vielen dank für deinen kauf",
+    r"zahlung abgeschlossen",
+    r"du hast .* gekauft",
+    r"kauf bestätigt",
+    r"order confirmed",
+    r"your order",
+    r"payment completed",
+]
+
+
+def load_json_list(path):
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def load_processed_ids(path):
+    if not os.path.exists(path):
+        return set()
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            return set(str(x) for x in data)
+        if isinstance(data, dict) and isinstance(data.get("ids"), list):
+            return set(str(x) for x in data["ids"])
+    except Exception:
+        pass
+    return set()
+
+
+def save_processed_ids(path, ids_set):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(sorted(list(ids_set)), f, ensure_ascii=False, indent=2)
+
+
+def decode_mime_words(raw_val):
+    if not raw_val:
         return ""
-    return "".join(
-        t.decode(enc or "utf-8", errors="ignore") if isinstance(t, bytes) else str(t)
-        for t, enc in decode_header(val)
+    parts = []
+    for chunk, enc in decode_header(raw_val):
+        if isinstance(chunk, bytes):
+            charset = enc or "utf-8"
+            try:
+                parts.append(chunk.decode(charset, errors="replace"))
+            except LookupError:
+                parts.append(chunk.decode("utf-8", errors="replace"))
+        else:
+            parts.append(str(chunk))
+    return "".join(parts).strip()
+
+
+def extract_email_date(msg):
+    raw_date = msg.get("Date")
+    if raw_date:
+        try:
+            dt = parsedate_to_datetime(raw_date)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone().strftime("%d.%m.%Y")
+        except Exception:
+            pass
+    return datetime.now().strftime("%d.%m.%Y")
+
+
+def extract_plain_text(msg):
+    texts = []
+    if msg.is_multipart():
+        for part in msg.walk():
+            c_type = (part.get_content_type() or "").lower()
+            c_disp = str(part.get("Content-Disposition") or "").lower()
+            if "attachment" in c_disp:
+                continue
+            if c_type in ("text/plain", "text/html"):
+                payload = part.get_payload(decode=True)
+                if not payload:
+                    continue
+                charset = part.get_content_charset() or "utf-8"
+                try:
+                    decoded = payload.decode(charset, errors="replace")
+                except LookupError:
+                    decoded = payload.decode("utf-8", errors="replace")
+                if c_type == "text/html":
+                    decoded = re.sub(r"<[^>]+>", " ", decoded)
+                    decoded = html_lib.unescape(decoded)
+                texts.append(decoded)
+    else:
+        c_type = (msg.get_content_type() or "").lower()
+        payload = msg.get_payload(decode=True)
+        if payload:
+            charset = msg.get_content_charset() or "utf-8"
+            try:
+                decoded = payload.decode(charset, errors="replace")
+            except LookupError:
+                decoded = payload.decode("utf-8", errors="replace")
+            if c_type == "text/html":
+                decoded = re.sub(r"<[^>]+>", " ", decoded)
+                decoded = html_lib.unescape(decoded)
+            texts.append(decoded)
+
+    combined = "\n".join(texts)
+    return re.sub(r"\s+", " ", combined).strip()
+
+
+def parse_amount_eur(text):
+    # Bevorzugt Beträge mit €-Zeichen
+    euro_matches = re.findall(r"(?:€\s*)?(\d{1,4}(?:[.,]\d{2}))\s*€|€\s*(\d{1,4}(?:[.,]\d{2}))", text)
+    candidates = []
+    for a, b in euro_matches:
+        raw = a or b
+        if raw:
+            try:
+                val = round(float(raw.replace(",", ".")), 2)
+                if 0.01 <= val <= 5000.0:
+                    candidates.append(val)
+            except ValueError:
+                pass
+    if candidates:
+        return candidates[0]
+    return None
+
+
+def classify_mail(subject, body):
+    haystack = f"{subject} {body}".lower()
+    is_sale = any(re.search(p, haystack) for p in SALE_PATTERNS)
+    is_buy = any(re.search(p, haystack) for p in BUY_PATTERNS)
+
+    if is_sale and not is_buy:
+        return "verkauf"
+    if is_buy and not is_sale:
+        return "kauf"
+    if "verkauf" in haystack or "sold" in haystack:
+        return "verkauf"
+    if "kauf" in haystack or "bestellung" in haystack or "order" in haystack:
+        return "kauf"
+    return None
+
+
+def clean_title(subject):
+    title = re.sub(r"\s+", " ", subject or "").strip()
+    return title[:120] if title else "Vinted-Buchung"
+
+
+def entry_signature(entry):
+    amt = round(float(entry.get("amount", 0) or 0), 2)
+    return (
+        str(entry.get("date", "")).strip(),
+        str(entry.get("type", "")).strip().lower(),
+        f"{amt:.2f}",
+        str(entry.get("owner", "")).strip().lower(),
     )
 
-def get_body(msg):
-    if msg.is_multipart():
-        for p in msg.walk():
-            if p.get_content_type() == "text/plain" and "attachment" not in str(p.get("Content-Disposition") or ""):
-                pl = p.get_payload(decode=True)
-                if pl:
-                    return pl.decode(p.get_content_charset() or "utf-8", errors="ignore")
-        for p in msg.walk():
-            if p.get_content_type() == "text/html":
-                pl = p.get_payload(decode=True)
-                if pl:
-                    return re.sub(r"<[^>]+>", " ", pl.decode(p.get_content_charset() or "utf-8", errors="ignore"))
-        return ""
-    pl = msg.get_payload(decode=True)
-    return pl.decode(msg.get_content_charset() or "utf-8", errors="ignore") if pl else ""
 
-def parse_mail(subj, body):
-    text = f"{subj} {body}"
-    low = text.lower()
-    if any(w in low for w in ("dein artikel wurde gekauft", "du hast einen artikel verkauft", "verkauft!", "versandschein")):
-        kind = "verkauf"
-    elif any(w in low for w in ("bestellung bestätigt", "deine bestellung", "vielen dank für deinen kauf", "zahlung abgeschlossen", "order confirmed")):
-        kind = "kauf"
-    else:
-        return None
+def fetch_account_entries(owner, email_addr, app_pass, processed_ids):
+    if not email_addr or not app_pass:
+        print(f"Hinweis {owner}: Zugangsdaten nicht gesetzt, überspringe.")
+        return []
 
-    m_price = re.search(r"(\d{1,4}[.,]\d{2})\s*€|€\s*(\d{1,4}[.,]\d{2})", text)
-    if not m_price:
-        return None
-    amount = float((m_price.group(1) or m_price.group(2)).replace(",", "."))
-    title = re.sub(r"\s+", " ", subj).strip()[:60] or f"Vinted-{kind.capitalize()}"
-    return kind, amount, title
+    found = []
+    imap = None
+    try:
+        imap = imaplib.IMAP4_SSL(IMAP_HOST)
+        imap.login(email_addr, app_pass)
+        imap.select("INBOX")
+
+        status, data = imap.search(None, '(FROM "vinted")')
+        if status != "OK" or not data or not data[0]:
+            status, data = imap.search(None, "ALL")
+
+        msg_ids = data[0].split() if (status == "OK" and data and data[0]) else []
+        recent_ids = msg_ids[-MAX_MAILS_PER_ACCOUNT:]
+
+        for mid in recent_ids:
+            mid_str = mid.decode("utf-8", errors="ignore")
+            uid = f"{email_addr.lower()}:{mid_str}"
+            if uid in processed_ids:
+                continue
+
+            res, msg_data = imap.fetch(mid, "(RFC822)")
+            if res != "OK" or not msg_data or not msg_data[0]:
+                continue
+
+            raw_email = msg_data[0][1]
+            if not isinstance(raw_email, (bytes, bytearray)):
+                continue
+
+            msg = email.message_from_bytes(raw_email)
+            subject = decode_mime_words(msg.get("Subject", ""))
+            body = extract_plain_text(msg)
+            tx_type = classify_mail(subject, body)
+            amount = parse_amount_eur(f"{subject} {body}")
+
+            # Mail als verarbeitet merken, sobald sie gelesen wurde
+            processed_ids.add(uid)
+
+            if tx_type and amount is not None:
+                found.append({
+                    "date": extract_email_date(msg),
+                    "type": tx_type,
+                    "amount": amount,
+                    "title": clean_title(subject),
+                    "owner": owner,
+                    "source": "email_imap",
+                })
+    except Exception as exc:
+        print(f"Fehler bei {owner}: {exc}")
+    finally:
+        if imap is not None:
+            try:
+                imap.logout()
+            except Exception:
+                pass
+
+    return found
+
+
+def write_outputs(ledger):
+    os.makedirs("web_app", exist_ok=True)
+    serialized = json.dumps(ledger, ensure_ascii=False, indent=2)
+
+    with open(LEDGER_FILE, "w", encoding="utf-8") as f:
+        f.write(serialized + "\n")
+
+    with open(WEB_LEDGER_FILE, "w", encoding="utf-8") as f:
+        f.write(serialized + "\n")
+
+    if os.path.exists(WEB_INDEX_FILE):
+        with open(WEB_INDEX_FILE, "r", encoding="utf-8") as f:
+            html_content = f.read()
+
+        pattern = re.compile(
+            r'(<script\s+id="embedded-ledger"\s+type="application/json">\s*)(.*?)(\s*</script>)',
+            re.DOTALL,
+        )
+        embedded_json = json.dumps(ledger, ensure_ascii=False)
+        if pattern.search(html_content):
+            new_html = pattern.sub(rf"\g<1>{embedded_json}\g<3>", html_content, count=1)
+            with open(WEB_INDEX_FILE, "w", encoding="utf-8") as f:
+                f.write(new_html)
+
 
 def main():
-    entries = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else []
-    processed = set(json.loads(PROCESSED.read_text(encoding="utf-8"))) if PROCESSED.exists() else set()
-    added = 0
+    ledger = load_json_list(LEDGER_FILE)
+    if not ledger:
+        ledger = load_json_list(WEB_LEDGER_FILE)
 
-    for acc in ACCOUNTS:
-        if not acc["email"] or not acc["password"]:
-            continue
-        try:
-            m = imaplib.IMAP4_SSL("imap.gmail.com", 993)
-            m.login(acc["email"], acc["password"])
-            m.select("INBOX")
-            st, data = m.search(None, '(FROM "vinted")')
-            if st == "OK" and data and data[0]:
-                for mid in data[0].split()[-40:]:
-                    uid = f"{acc['email']}:{mid.decode(errors='ignore')}"
-                    if uid in processed:
-                        continue
-                    ok, md = m.fetch(mid, "(RFC822)")
-                    if ok != "OK" or not md or not isinstance(md[0], tuple):
-                        continue
-                    msg = email.message_from_bytes(md[0][1])
-                    parsed = parse_mail(dec(msg.get("Subject")), get_body(msg))
-                    processed.add(uid)
-                    if parsed:
-                        kind, amount, title = parsed
-                        entries.append({
-                            "type": kind,
-                            "amount": amount,
-                            "title": title,
-                            "owner": acc["owner"],
-                            "source": "email",
-                            "date": datetime.now().strftime("%d.%m.%Y"),
-                        })
-                        added += 1
-            m.logout()
-        except Exception as e:
-            print(f"Fehler bei {acc['owner']}: {e}")
+    processed_ids = load_processed_ids(PROCESSED_FILE)
+    existing_sigs = {entry_signature(e) for e in ledger}
 
-    json_text = json.dumps(entries, indent=2, ensure_ascii=False)
-    LEDGER.write_text(json_text, encoding="utf-8")
-    WEB_LEDGER.write_text(json_text, encoding="utf-8")
-    PROCESSED.write_text(json.dumps(sorted(list(processed))[-2000:], indent=2), encoding="utf-8")
+    accounts = [
+        ("Jonah", os.getenv("JONAH_EMAIL", "").strip(), os.getenv("JONAH_PASS", "").strip()),
+        ("Mats", os.getenv("MATS_EMAIL", "").strip(), os.getenv("MATS_PASS", "").strip()),
+    ]
 
-    if INDEX_HTML.exists():
-        html = INDEX_HTML.read_text(encoding="utf-8")
-        s_tag = '<script id="embedded-ledger" type="application/json">'
-        e_tag = '</script>'
-        s_idx = html.find(s_tag)
-        if s_idx != -1:
-            after = s_idx + len(s_tag)
-            e_idx = html.find(e_tag, after)
-            if e_idx != -1:
-                INDEX_HTML.write_text(html[:after] + "\n" + json_text + "\n  " + html[e_idx:], encoding="utf-8")
+    added_count = 0
+    for owner, addr, pwd in accounts:
+        new_candidates = fetch_account_entries(owner, addr, pwd, processed_ids)
+        for item in new_candidates:
+            sig = entry_signature(item)
+            if sig in existing_sigs:
+                continue
+            ledger.append(item)
+            existing_sigs.add(sig)
+            added_count += 1
 
-    print(f"Fertig. Neu hinzugefügt: {added}")
+    write_outputs(ledger)
+    save_processed_ids(PROCESSED_FILE, processed_ids)
+    print(f"Fertig. Neu hinzugefügt: {added_count} (Gesamt: {len(ledger)})")
+
 
 if __name__ == "__main__":
     main()
