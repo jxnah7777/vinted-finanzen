@@ -1,4 +1,4 @@
-﻿import ast
+import ast
 import email
 import html
 import imaplib
