@@ -16,7 +16,6 @@ PROCESSED_FILE = "processed_emails.json"
 IMAP_HOST = os.getenv("IMAP_HOST", "imap.gmail.com")
 MAX_MAILS_PER_ACCOUNT = int(os.getenv("MAX_MAILS_PER_ACCOUNT", "250"))
 
-# Mails mit Angeboten / Preisvorschlägen sind KEINE abgeschlossenen Käufe oder Verkäufe
 OFFER_PATTERNS = [
     r"preisvorschlag",
     r"angebot erhalten",
@@ -171,7 +170,6 @@ def classify_mail(subject, body):
     subj_low = (subject or "").lower()
     haystack = f"{subject} {body}".lower()
 
-    # Reine Angebots- / Preisvorschlags-Mails immer ignorieren
     if any(re.search(p, subj_low) for p in OFFER_PATTERNS):
         return None
     if any(re.search(p, haystack) for p in OFFER_PATTERNS) and not any(
