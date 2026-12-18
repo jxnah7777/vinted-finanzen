@@ -1,4 +1,4 @@
-﻿name: Finance Ledger Sync
+name: Finance Ledger Sync
 
 on:
   schedule:
@@ -18,10 +18,10 @@ jobs:
           python-version: "3.12"
       - name: Run cloud mail sync
         env:
-          GMAIL_JONAH_EMAIL: ${{ secrets.GMAIL_JONAH_EMAIL }}
-          GMAIL_JONAH_APP_PASSWORD: ${{ secrets.GMAIL_JONAH_APP_PASSWORD }}
-          GMAIL_MATS_EMAIL: ${{ secrets.GMAIL_MATS_EMAIL }}
-          GMAIL_MATS_APP_PASSWORD: ${{ secrets.GMAIL_MATS_APP_PASSWORD }}
+          GMAIL_JONAH_EMAIL: ${{ secrets.JONAH_EMAIL }}
+          GMAIL_JONAH_APP_PASSWORD: ${{ secrets.JONAH_PASS }}
+          GMAIL_MATS_EMAIL: ${{ secrets.MATS_EMAIL }}
+          GMAIL_MATS_APP_PASSWORD: ${{ secrets.MATS_PASS }}
         run: python cloud_sync.py
       - name: Commit updated ledger.json
         run: |
