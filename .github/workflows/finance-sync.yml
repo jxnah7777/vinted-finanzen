@@ -1,0 +1,31 @@
+﻿name: Finance Ledger Sync
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run cloud mail sync
+        env:
+          GMAIL_JONAH_EMAIL: ${{ secrets.GMAIL_JONAH_EMAIL }}
+          GMAIL_JONAH_APP_PASSWORD: ${{ secrets.GMAIL_JONAH_APP_PASSWORD }}
+          GMAIL_MATS_EMAIL: ${{ secrets.GMAIL_MATS_EMAIL }}
+          GMAIL_MATS_APP_PASSWORD: ${{ secrets.GMAIL_MATS_APP_PASSWORD }}
+        run: python cloud_sync.py
+      - name: Commit updated ledger.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger.json processed_mails.json 2>/dev/null || git add ledger.json
+          git diff --staged --quiet || (git commit -m "chore: update ledger.json" && git push)
