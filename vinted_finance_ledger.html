@@ -1,0 +1,361 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinted Finance Ledger • Jonah & Mats</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --card: #121a2b;
+      --card-2: #172136;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, 0.16);
+      --green: #10b981;
+      --red: #f43f5e;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #090d16 0%, var(--bg) 100%);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, select, input {
+      background: var(--card-2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 14px; font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
+    button:hover { border-color: var(--accent); }
+    button.active { background: var(--accent); color: #06101c; border-color: var(--accent); }
+    button.primary { background: var(--green); color: #051610; border-color: var(--green); }
+
+    .grid-4 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 14px; padding: 16px;
+    }
+    .label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .val { font-size: 1.55rem; font-weight: 700; margin-top: 6px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .form-row input, .form-row select { flex: 1 1 150px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .toolbar input { flex: 1 1 220px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .b-buy { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+    .b-sell { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .del { background: transparent; border: none; color: var(--muted); padding: 4px 8px; }
+    .del:hover { color: var(--red); }
+    .sync-box { margin-top: 14px; font-size: 0.86rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Vinted Finance Ledger • All-Time</h1>
+        <div class="sub" id="statusText">Lokaler Browser-Speicher aktiv • Bereit für Jonah & Mats</div>
+      </div>
+      <div class="tabs" id="accountTabs">
+        <button data-acc="ALL" class="active">Alle Konten</button>
+        <button data-acc="Jonah">Jonah</button>
+        <button data-acc="Mats">Mats</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div class="label">Gesamtgewinn (Netto)</div>
+        <div class="val" id="kpiProfit">+0.00 €</div>
+        <div class="sub" id="kpiRoi">ROI: 0.0%</div>
+      </div>
+      <div class="card">
+        <div class="label">Einnahmen (Verkäufe)</div>
+        <div class="val pos" id="kpiEarned">+0.00 €</div>
+        <div class="sub" id="kpiSellCount">0 Verkäufe</div>
+      </div>
+      <div class="card">
+        <div class="label">Ausgaben (Käufe)</div>
+        <div class="val neg" id="kpiSpent">-0.00 €</div>
+        <div class="sub" id="kpiBuyCount">0 Käufe</div>
+      </div>
+      <div class="card">
+        <div class="label">Buchungen gesamt</div>
+        <div class="val" id="kpiTotal">0</div>
+        <div class="sub">All-Time Historie</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="label">Konto Jonah</div>
+        <div class="val" id="jonahProfit">+0.00 €</div>
+        <div class="sub" id="jonahDetail">Einnahmen: 0.00 € • Ausgaben: 0.00 €</div>
+      </div>
+      <div class="card">
+        <div class="label">Konto Mats</div>
+        <div class="val" id="matsProfit">+0.00 €</div>
+        <div class="sub" id="matsDetail">Einnahmen: 0.00 € • Ausgaben: 0.00 €</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="label">Schnellbuchung (Kauf / Verkauf)</div>
+      <form class="form-row" id="addForm">
+        <select id="typeInp">
+          <option value="kauf">Kauf (-)</option>
+          <option value="verkauf">Verkauf (+)</option>
+        </select>
+        <select id="ownerInp">
+          <option value="Jonah">Jonah</option>
+          <option value="Mats">Mats</option>
+        </select>
+        <input id="amountInp" type="number" step="0.01" min="0" placeholder="Betrag in € (z.B. 24.50)" required />
+        <input id="titleInp" type="text" placeholder="Artikel (z.B. Carhartt Jacke)" required />
+        <input id="dateInp" type="text" placeholder="Datum TT.MM.JJJJ" />
+        <button type="submit" class="primary">Buchen</button>
+      </form>
+      <div class="sync-box">
+        Tipp: Du kannst auch unten eine <code>ledger.json</code> laden oder exportieren.
+        <button type="button" id="exportBtn" style="margin-left:8px; padding:6px 10px;">JSON Export</button>
+        <button type="button" id="importBtn" style="padding:6px 10px;">JSON Import</button>
+        <input type="file" id="fileInp" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input id="searchInp" type="search" placeholder="Suche nach Artikel, Datum oder Person..." />
+        <select id="filterType">
+          <option value="ALL">Alle Typen</option>
+          <option value="kauf">Nur Käufe</option>
+          <option value="verkauf">Nur Verkäufe</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Typ</th>
+            <th>Konto</th>
+            <th>Artikel</th>
+            <th>Datum</th>
+            <th>Betrag</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rowsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "vinted_finance_ledger_v1";
+    let entries = [];
+    let activeAccount = "ALL";
+
+    function todayStr() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function isBuy(e) {
+      return ["kauf", "buy", "ausgabe", "expense"].includes(String(e.type || "").toLowerCase());
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        entries = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        entries = [];
+      }
+      document.getElementById("dateInp").value = todayStr();
+      render();
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      render();
+    }
+
+    function fmtEur(n) {
+      return `${Number(n || 0).toFixed(2)} €`;
+    }
+
+    function fmtSigned(n) {
+      const v = Number(n || 0);
+      return `${v >= 0 ? "+" : ""}${v.toFixed(2)} €`;
+    }
+
+    function calcStats(list) {
+      const buys = list.filter(isBuy);
+      const sells = list.filter(e => !isBuy(e));
+      const spent = buys.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const earned = sells.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const profit = earned - spent;
+      const roi = spent > 0 ? (profit / spent) * 100 : 0;
+      return { buys, sells, spent, earned, profit, roi };
+    }
+
+    function render() {
+      const q = document.getElementById("searchInp").value.trim().toLowerCase();
+      const fType = document.getElementById("filterType").value;
+
+      const byAcc = activeAccount === "ALL"
+        ? entries
+        : entries.filter(e => String(e.owner || "").toLowerCase() === activeAccount.toLowerCase());
+
+      const st = calcStats(byAcc);
+      const pEl = document.getElementById("kpiProfit");
+      pEl.textContent = fmtSigned(st.profit);
+      pEl.className = "val " + (st.profit >= 0 ? "pos" : "neg");
+      document.getElementById("kpiRoi").textContent = `ROI: ${st.roi >= 0 ? "+" : ""}${st.roi.toFixed(1)}%`;
+      document.getElementById("kpiEarned").textContent = `+${fmtEur(st.earned)}`;
+      document.getElementById("kpiSellCount").textContent = `${st.sells.length} Verkäufe`;
+      document.getElementById("kpiSpent").textContent = `-${fmtEur(st.spent)}`;
+      document.getElementById("kpiBuyCount").textContent = `${st.buys.length} Käufe`;
+      document.getElementById("kpiTotal").textContent = String(byAcc.length);
+
+      for (const name of ["Jonah", "Mats"]) {
+        const subSt = calcStats(entries.filter(e => String(e.owner || "").toLowerCase() === name.toLowerCase()));
+        const el = document.getElementById(name.toLowerCase() + "Profit");
+        el.textContent = fmtSigned(subSt.profit);
+        el.className = "val " + (subSt.profit >= 0 ? "pos" : "neg");
+        document.getElementById(name.toLowerCase() + "Detail").textContent =
+          `Einnahmen: ${fmtEur(subSt.earned)} • Ausgaben: ${fmtEur(subSt.spent)}`;
+      }
+
+      const filtered = byAcc
+        .map((e, idx) => ({ e, idx }))
+        .filter(({ e }) => {
+          if (fType !== "ALL") {
+            if (fType === "kauf" && !isBuy(e)) return false;
+            if (fType === "verkauf" && isBuy(e)) return false;
+          }
+          if (!q) return true;
+          const hay = `${e.title || ""} ${e.date || ""} ${e.owner || ""} ${e.type || ""}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .reverse();
+
+      const tbody = document.getElementById("rowsBody");
+      tbody.innerHTML = "";
+      for (const { e, idx } of filtered) {
+        const buy = isBuy(e);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="badge ${buy ? "b-buy" : "b-sell"}">${buy ? "KAUF" : "VERKAUF"}</span></td>
+          <td>${e.owner || "-"}</td>
+          <td>${e.title || "Artikel"}</td>
+          <td>${e.date || "-"}</td>
+          <td class="${buy ? "neg" : "pos"}" style="font-weight:700;">${buy ? "-" : "+"}${fmtEur(e.amount)}</td>
+          <td><button class="del" title="Löschen" data-idx="${idx}">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      tbody.querySelectorAll(".del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-idx"));
+          entries.splice(i, 1);
+          save();
+        });
+      });
+    }
+
+    document.querySelectorAll("#accountTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#accountTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeAccount = btn.getAttribute("data-acc");
+        render();
+      });
+    });
+
+    document.getElementById("addForm").addEventListener("submit", ev => {
+      ev.preventDefault();
+      const amount = parseFloat(document.getElementById("amountInp").value);
+      const title = document.getElementById("titleInp").value.trim();
+      const type = document.getElementById("typeInp").value;
+      const owner = document.getElementById("ownerInp").value;
+      const date = document.getElementById("dateInp").value.trim() || todayStr();
+      if (!amount || amount <= 0 || !title) return;
+      entries.push({ type, amount, title, owner, date });
+      document.getElementById("amountInp").value = "";
+      document.getElementById("titleInp").value = "";
+      save();
+    });
+
+    document.getElementById("searchInp").addEventListener("input", render);
+    document.getElementById("filterType").addEventListener("change", render);
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ledger.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("fileInp").click();
+    });
+
+    document.getElementById("fileInp").addEventListener("change", ev => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "[]"));
+          if (Array.isArray(data)) {
+            entries = data;
+            save();
+          }
+        } catch {
+          alert("Ungültige JSON-Datei.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    load();
+  </script>
+</body>
+</html>
