@@ -822,5 +822,13 @@
     "title": "Dein Beleg für „Adidas Originals Chile 62 Trainingsjacke Rot Silber – Größe S“",
     "owner": "Jonah",
     "source": "email_imap"
+  },
+  {
+    "date": "18.12.2026",
+    "type": "verkauf",
+    "amount": 26.99,
+    "title": "Dein Artikel wurde gekauft!",
+    "owner": "Jonah",
+    "source": "email_imap"
   }
 ]
