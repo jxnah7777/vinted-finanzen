@@ -16,14 +16,28 @@ PROCESSED_FILE = "processed_emails.json"
 IMAP_HOST = os.getenv("IMAP_HOST", "imap.gmail.com")
 MAX_MAILS_PER_ACCOUNT = int(os.getenv("MAX_MAILS_PER_ACCOUNT", "250"))
 
+# Mails mit Angeboten / Preisvorschlägen sind KEINE abgeschlossenen Käufe oder Verkäufe
+OFFER_PATTERNS = [
+    r"preisvorschlag",
+    r"angebot erhalten",
+    r"angebot gesendet",
+    r"neues angebot",
+    r"ein angebot gemacht",
+    r"hat dir ein angebot",
+    r"gegenangebot",
+    r"offer received",
+    r"new offer",
+    r"made an offer",
+    r"counteroffer",
+]
+
 SALE_PATTERNS = [
     r"dein artikel wurde gekauft",
     r"du hast einen artikel verkauft",
     r"artikel verkauft",
-    r"verkauft!",
+    r"verkauf bestätigt",
     r"versandschein",
     r"paket versenden",
-    r"verkauf bestätigt",
     r"your item was sold",
     r"you sold an item",
     r"item sold",
@@ -34,10 +48,8 @@ BUY_PATTERNS = [
     r"deine bestellung",
     r"vielen dank für deinen kauf",
     r"zahlung abgeschlossen",
-    r"du hast .* gekauft",
     r"kauf bestätigt",
     r"order confirmed",
-    r"your order",
     r"payment completed",
 ]
 
@@ -142,35 +154,37 @@ def extract_plain_text(msg):
 
 
 def parse_amount_eur(text):
-    # Bevorzugt Beträge mit €-Zeichen
     euro_matches = re.findall(r"(?:€\s*)?(\d{1,4}(?:[.,]\d{2}))\s*€|€\s*(\d{1,4}(?:[.,]\d{2}))", text)
-    candidates = []
     for a, b in euro_matches:
         raw = a or b
         if raw:
             try:
                 val = round(float(raw.replace(",", ".")), 2)
                 if 0.01 <= val <= 5000.0:
-                    candidates.append(val)
+                    return val
             except ValueError:
                 pass
-    if candidates:
-        return candidates[0]
     return None
 
 
 def classify_mail(subject, body):
+    subj_low = (subject or "").lower()
     haystack = f"{subject} {body}".lower()
+
+    # Reine Angebots- / Preisvorschlags-Mails immer ignorieren
+    if any(re.search(p, subj_low) for p in OFFER_PATTERNS):
+        return None
+    if any(re.search(p, haystack) for p in OFFER_PATTERNS) and not any(
+        re.search(p, haystack) for p in (SALE_PATTERNS + BUY_PATTERNS)
+    ):
+        return None
+
     is_sale = any(re.search(p, haystack) for p in SALE_PATTERNS)
     is_buy = any(re.search(p, haystack) for p in BUY_PATTERNS)
 
     if is_sale and not is_buy:
         return "verkauf"
     if is_buy and not is_sale:
-        return "kauf"
-    if "verkauf" in haystack or "sold" in haystack:
-        return "verkauf"
-    if "kauf" in haystack or "bestellung" in haystack or "order" in haystack:
         return "kauf"
     return None
 
@@ -229,7 +243,6 @@ def fetch_account_entries(owner, email_addr, app_pass, processed_ids):
             tx_type = classify_mail(subject, body)
             amount = parse_amount_eur(f"{subject} {body}")
 
-            # Mail als verarbeitet merken, sobald sie gelesen wurde
             processed_ids.add(uid)
 
             if tx_type and amount is not None:
