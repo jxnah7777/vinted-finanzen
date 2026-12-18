@@ -140,7 +140,11 @@ def main() -> None:
             continue
 
         print(f"[{owner}] Lade Vinted-Mail-IDs...", flush=True)
-        mail = connect_imap(acc)
+        try:
+            mail = connect_imap(acc)
+        except Exception as exc:
+            print(f"[{acc.get('owner', 'Account')}] IMAP-Login fehlgeschlagen, ?berspringe: {exc}")
+            continue
         status, data = mail.search(None, '(FROM "vinted")')
         msg_ids = data[0].split() if (status == "OK" and data and data[0]) else []
         mail.logout()
