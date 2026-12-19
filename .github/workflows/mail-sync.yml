@@ -1,0 +1,26 @@
+﻿name: Sync Vinted Mails to Supabase
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run IMAP to Supabase sync for Jonah and Mats
+        env:
+          IMAP_HOST: ${{ secrets.IMAP_HOST }}
+          IMAP_PORT: ${{ secrets.IMAP_PORT }}
+          IMAP_USER_JONAH: ${{ secrets.IMAP_USER_JONAH }}
+          IMAP_PASS_JONAH: ${{ secrets.IMAP_PASS_JONAH }}
+          IMAP_USER_MATS: ${{ secrets.IMAP_USER_MATS }}
+          IMAP_PASS_MATS: ${{ secrets.IMAP_PASS_MATS }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/sync_mail_to_supabase.py
