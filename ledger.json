@@ -521,14 +521,6 @@
   },
   {
     "type": "kauf",
-    "amount": 25,
-    "title": "Testkauf Jonah",
-    "owner": "Jonah",
-    "source": "cli",
-    "date": "18.12.2026"
-  },
-  {
-    "type": "kauf",
     "amount": 33.35,
     "title": "Ralph Lauren Strickpullover",
     "owner": "Jonah",
@@ -1318,5 +1310,145 @@
     "title": "Parka",
     "date": "11.12.2026",
     "source": "manual_mail_list"
+  },
+  {
+    "type": "kauf",
+    "title": "Lotto 2 Giacche Tuta Sportive Nike Manchester United + Adidas",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "20.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "3er Set T-Shirts",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "21.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Trainingsjacke",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "21.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Hollister Pullover Sweater Hoodie mit Fakefell-Kapuze weinrot Gr. M",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Hollister Teddyjacke",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Jacke von Abercrombie",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Pullover mit suessem Hunde Print",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Superdry Kapuzenbluse",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "25.11.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Hollister Sweatshirtjacke",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "02.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Maenner Winter-Jacke",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "02.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Hollister Damen Sweatjacke, Gr. L in dunkelblau mit Fell innen",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "05.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Superdry Jacke",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "05.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Hollister Jacke mit Fell",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "06.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Jackenhoody",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "06.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Abercrombie & Fitch Damen Sipper",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "08.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Lacoste Pulli",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "11.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Fell Jacke Abercrombie & Fitch",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "15.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "The North Face - Daunenjacke Groesse L",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Hollister Kapuzenjacke / Zip-Hoodie · Tuerkis · Gr. L",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "16.12.2026"
+  },
+  {
+    "type": "kauf",
+    "title": "Sweatjacke von Hollister",
+    "owner": "Mats",
+    "source": "vinted_balance_manual",
+    "date": "16.12.2026"
   }
 ]
