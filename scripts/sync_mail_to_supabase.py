@@ -125,7 +125,7 @@ def main():
         ("Mats",  os.environ.get("IMAP_USER_MATS", "").strip(),  os.environ.get("IMAP_PASS_MATS", "")),
     ]
 
-    all_entries = _dedupe_entries([])
+    all_entries = []
     for owner, user, pw in accounts:
         all_entries.extend(fetch_mailbox(owner, user, pw))
 
@@ -169,22 +169,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-def _dedupe_entries(entries):
-    seen = set()
-    out = []
-    for e in entries:
-        amt = round(float(e.get("amount", 0) or 0), 2)
-        if amt <= 0:
-            continue
-        title = " ".join(str(e.get("title", "")).lower().split())
-        key = (
-            str(e.get("type", "")).strip().lower(),
-            str(e.get("owner", "")).strip().lower(),
-            str(e.get("date", "")).strip(),
-            title,
-            amt,
-        )
-        if key not in seen:
-            seen.add(key)
-            out.append(e)
-    return out
