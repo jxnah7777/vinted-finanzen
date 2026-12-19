@@ -81,7 +81,7 @@ def fetch_mailbox(owner, user, password):
     ids = data[0].split() if typ == "OK" and data[0] else []
     print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)}", flush=True)
 
-    entries = []
+    entries = _dedupe_entries([])
     for msg_id in ids[-10:]:
         typ, msg_data = imap.fetch(msg_id, "(RFC822)")
         if typ != "OK" or not msg_data or not msg_data[0]:
@@ -125,7 +125,7 @@ def main():
         ("Mats",  os.environ.get("IMAP_USER_MATS", "").strip(),  os.environ.get("IMAP_PASS_MATS", "")),
     ]
 
-    all_entries = []
+    all_entries = _dedupe_entries([])
     for owner, user, pw in accounts:
         all_entries.extend(fetch_mailbox(owner, user, pw))
 
@@ -141,7 +141,7 @@ def main():
     }
 
     existing = load_existing_keys(headers)
-    new_entries = []
+    new_entries = _dedupe_entries([])
     seen_batch = set()
     for item in all_entries:
         k = norm_key(item)
@@ -169,3 +169,22 @@ def main():
 
 if __name__ == "__main__":
     main()
+def _dedupe_entries(entries):
+    seen = set()
+    out = []
+    for e in entries:
+        amt = round(float(e.get("amount", 0) or 0), 2)
+        if amt <= 0:
+            continue
+        title = " ".join(str(e.get("title", "")).lower().split())
+        key = (
+            str(e.get("type", "")).strip().lower(),
+            str(e.get("owner", "")).strip().lower(),
+            str(e.get("date", "")).strip(),
+            title,
+            amt,
+        )
+        if key not in seen:
+            seen.add(key)
+            out.append(e)
+    return out
