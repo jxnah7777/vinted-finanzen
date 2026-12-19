@@ -47,6 +47,46 @@
     .del { background: transparent; border: none; color: var(--muted); padding: 4px 8px; }
     .del:hover { color: var(--red); }
   </style>
+<script>
+window.LEDGER_LIVE_CONFIG = {
+  supabaseUrl: "__SUPABASE_URL__",
+  supabaseAnonKey: "__SUPABASE_ANON_KEY__",
+  table: "ledger_entries",
+  useLocalStorageAsTruth: false
+};
+</script>
+<script type="module">
+const cfg = window.LEDGER_LIVE_CONFIG;
+const headers = {
+  apikey: cfg.supabaseAnonKey,
+  Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+  "Content-Type": "application/json"
+};
+
+window.ledgerLiveApi = {
+  async list() {
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${cfg.table}?select=*&order=created_at.desc`, { headers, cache: "no-store" });
+    if (!res.ok) throw new Error(`GET ${res.status}`);
+    return res.json();
+  },
+  async create(entry) {
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${cfg.table}`, {
+      method: "POST",
+      headers: { ...headers, Prefer: "return=representation" },
+      body: JSON.stringify(entry)
+    });
+    if (!res.ok) throw new Error(`POST ${res.status}`);
+    return res.json();
+  },
+  async remove(id) {
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${cfg.table}?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers
+    });
+    if (!res.ok) throw new Error(`DELETE ${res.status}`);
+  }
+};
+</script>
 </head>
 <body>
   <div class="wrap">
