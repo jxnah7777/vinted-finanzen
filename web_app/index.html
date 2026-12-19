@@ -897,7 +897,9 @@
         var buys = list.filter(isBuy);
         var sells = list.filter(function (e) { return !isBuy(e); });
         var missingBuys = buys.filter(function (e) { return e && e.missing_price_in_mail === true; }).length;
-        var spent = buys.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
+        var pricedBuys = buys.filter(function (e) { return !(e && e.missing_price_in_mail === true); });
+        var missingBuys = buys.length - pricedBuys.length;
+        var spent = pricedBuys.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
         var earned = sells.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
         var profit = earned - spent;
         var roi = spent > 0 ? (profit / spent) * 100 : 0;
@@ -1111,6 +1113,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }).observe(tb, { childList: true });
 });
+
+// missingPriceClean: offene Mail-Kaeufe visuell als offen markieren
+(function(){
+  var origFmt = window.fmtEur;
+  if (typeof origFmt === "function") {
+    window.fmtEur = function(n){ return Number(n) === 0.01 ? "offen" : origFmt(n); };
+  }
+})();
 </script>
 </body>
 </html>
