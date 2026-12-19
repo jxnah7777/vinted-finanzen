@@ -1,4 +1,4 @@
-﻿import datetime, email, imaplib, json, os, re, urllib.request
+﻿import datetime, email, imaplib, json, os, re, urllib.error, urllib.parse, urllib.request
 from email.header import decode_header
 
 IMAP_HOST = os.environ["IMAP_HOST"].strip()
@@ -94,6 +94,27 @@ def fetch_mailbox(owner, user, password):
     print(f"[{owner}] Erkannte Vinted-Eintraege: {len(entries)}")
     return entries
 
+def norm_key(item):
+    title = re.sub(r"\s+", " ", str(item.get("title", "")).strip()).lower()
+    return (
+        str(item.get("type", "")).strip().lower(),
+        str(item.get("owner", "")).strip().lower(),
+        str(item.get("date", "")).strip(),
+        title,
+        round(float(item.get("amount", 0)), 2),
+    )
+
+def load_existing_keys(headers):
+    q = urllib.parse.urlencode({"select": "type,owner,date,title,amount", "limit": "2000"})
+    req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/ledger_entries?{q}", headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req) as resp:
+            rows = json.loads(resp.read().decode("utf-8"))
+            return {norm_key(r) for r in rows}
+    except urllib.error.HTTPError as e:
+        print("Warnung beim Laden bestehender Eintraege:", e.code, e.read().decode("utf-8", errors="replace"))
+        return set()
+
 def main():
     accounts = [
         ("Jonah", os.environ.get("IMAP_USER_JONAH", "").strip(), os.environ.get("IMAP_PASS_JONAH", "")),
@@ -108,20 +129,39 @@ def main():
         print("Keine neuen Vinted-Buchungen fuer Jonah oder Mats gefunden.")
         return
 
-    url = f"{SUPABASE_URL}/rest/v1/ledger_entries?on_conflict=type,owner,date,title,amount"
+    headers = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": f"Bearer {SUPABASE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal",
+    }
+
+    existing = load_existing_keys(headers)
+    new_entries = []
+    seen_batch = set()
+    for item in all_entries:
+        k = norm_key(item)
+        if k not in existing and k not in seen_batch:
+            seen_batch.add(k)
+            new_entries.append(item)
+
+    if not new_entries:
+        print(f"Alles aktuell (alle {len(all_entries)} Eintraege bereits vorhanden).")
+        return
+
     req = urllib.request.Request(
-        url,
-        data=json.dumps(all_entries, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "apikey": SUPABASE_KEY,
-            "Authorization": f"Bearer {SUPABASE_KEY}",
-            "Content-Type": "application/json",
-            "Prefer": "resolution=ignore-duplicates,return=minimal",
-        },
+        f"{SUPABASE_URL}/rest/v1/ledger_entries",
+        data=json.dumps(new_entries, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(req) as resp:
-        print(f"Sync OK ({resp.status}) | Gesamt geprueft: {len(all_entries)}")
+    try:
+        with urllib.request.urlopen(req) as resp:
+            print(f"Sync OK ({resp.status}) | Neu eingefuegt: {len(new_entries)} / Geprueft: {len(all_entries)}")
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        print(f"Supabase Fehler {e.code}: {body}")
+        raise
 
 if __name__ == "__main__":
     main()
