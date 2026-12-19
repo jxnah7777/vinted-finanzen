@@ -70,7 +70,7 @@ def fetch_mailbox(owner, user, password):
         print(f"[{owner}] Uebersprungen (Mail-Secrets nicht gesetzt).", flush=True)
         return []
 
-    since_date = (datetime.date.today() - datetime.timedelta(days=2)).strftime("%d-%b-%Y")
+    since_date = (datetime.date.today() - datetime.timedelta(days=1)).strftime("%d-%b-%Y")
     print(f"[{owner}] Verbinde zu {IMAP_HOST} (seit {since_date})...", flush=True)
     imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=20)
     imap.login(user, password)
@@ -82,7 +82,7 @@ def fetch_mailbox(owner, user, password):
     print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)}", flush=True)
 
     entries = []
-    for msg_id in ids[-30:]:
+    for msg_id in ids[-20:]:
         typ, msg_data = imap.fetch(msg_id, "(RFC822)")
         if typ != "OK" or not msg_data or not msg_data[0]:
             continue
