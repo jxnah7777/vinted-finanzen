@@ -904,6 +904,7 @@
         return { buys: buys, sells: sells, spent: spent, earned: earned, profit: profit, roi: roi };
       }
       function render() {
+        window.__lastLedgerEntries = Array.isArray(entries) ? entries.slice() : [];
         var q = (document.getElementById("searchInp").value || "").trim().toLowerCase();
         var fType = document.getElementById("filterType").value;
         var byAcc = activeAccount === "ALL"
@@ -1080,11 +1081,27 @@ window.isMissingMailPrice = function(entry) {
 document.addEventListener('DOMContentLoaded', function() {
   var tb = document.getElementById('rowsBody');
   if (!tb) return;
+  var flaggedMap = new Map();
+  (window.__lastLedgerEntries || []).forEach(function(e) {
+    if (e && e.missing_price_in_mail === true) {
+      var key = String(e.date || '').trim() + '|' + String(e.title || '').trim().toLowerCase();
+      flaggedMap.set(key, (flaggedMap.get(key) || 0) + 1);
+    }
+  });
   new MutationObserver(function() {
     var cur = window.__lastLedgerEntries || [];
-    tb.querySelectorAll('tr').forEach(function(tr, i) {
-      var e = cur[i];
-      if (e && e.missing_price_in_mail === true && !tr.dataset.mailFlagged) {
+    var missingTitles = new Set(
+      cur.filter(function(e) { return e && e.missing_price_in_mail === true; })
+         .map(function(e) { return String(e.title || '').trim().toLowerCase(); })
+    );
+    tb.querySelectorAll('tr').forEach(function(tr) {
+      if (tr.dataset.mailFlagged) return;
+      var rowText = String(tr.textContent || '').toLowerCase();
+      var hit = false;
+      missingTitles.forEach(function(t) {
+        if (t && rowText.indexOf(t) !== -1) hit = true;
+      });
+      if (hit) {
         tr.dataset.mailFlagged = '1';
         var badge = document.createElement('span');
         badge.textContent = 'Preis fehlt in Mail';
