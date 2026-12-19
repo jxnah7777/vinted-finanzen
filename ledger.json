@@ -1294,5 +1294,29 @@
     "owner": "Mats",
     "source": "email",
     "date": "16.12.2026"
+  },
+  {
+    "owner": "Mats",
+    "type": "kauf",
+    "amount": 14.5,
+    "title": "Hollister kuschel Jacke",
+    "date": "20.11.2026",
+    "source": "manual_mail_list"
+  },
+  {
+    "owner": "Mats",
+    "type": "kauf",
+    "amount": 28.0,
+    "title": "Carhartt Jacket",
+    "date": "21.11.2026",
+    "source": "manual_mail_list"
+  },
+  {
+    "owner": "Mats",
+    "type": "kauf",
+    "amount": 22.0,
+    "title": "Parka",
+    "date": "11.12.2026",
+    "source": "manual_mail_list"
   }
 ]
