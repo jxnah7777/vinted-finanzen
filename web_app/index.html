@@ -49,8 +49,8 @@
   </style>
 <script>
 window.LEDGER_LIVE_CONFIG = {
-  supabaseUrl: "__SUPABASE_URL__",
-  supabaseAnonKey: "__SUPABASE_ANON_KEY__",
+  supabaseUrl: "https://hgdgsszuhtbruxdakwvn.supabase.co",
+  supabaseAnonKey: "DEIN_OEFFENTLICHER_ANON_ODER_PUBLISHABLE_KEY",
   table: "ledger_entries",
   useLocalStorageAsTruth: false
 };
@@ -1025,15 +1025,16 @@ window.ledgerLiveApi = {
       async function load() {
         var embedded = getEmbeddedData();
         var loaded = embedded;
-        try {
-          var res = await fetch("./ledger.json?ts=" + Date.now(), { cache: "no-store" });
-          if (res.ok) {
-            var remote = await res.json();
-            if (Array.isArray(remote) && remote.length >= embedded.length) {
-              loaded = remote;
+        if (window.ledgerLiveApi && typeof window.ledgerLiveApi.list === "function") {
+          try {
+            var sbRows = await window.ledgerLiveApi.list();
+            if (Array.isArray(sbRows) && sbRows.length > 0) {
+              loaded = sbRows;
             }
+          } catch (sbErr) {
+            console.warn("Supabase list fallback:", sbErr);
           }
-        } catch (err) {}
+        }
         entries = loaded;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (err) {}
         document.getElementById("dateInp").value = todayStr();
@@ -1109,7 +1110,7 @@ window.ledgerLiveApi = {
 
       setInterval(async function () {
         try {
-          var res = await fetch("./ledger.json?ts=" + Date.now(), { cache: "no-store" });
+          var res = { ok: false };
           if (!res.ok) return;
           var remote = await res.json();
           if (!Array.isArray(remote)) return;

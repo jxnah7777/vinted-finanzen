@@ -13,3 +13,10 @@ ledger.backup_*.json
 *.vinted_fmt_bak*
 *.local_bak
 mats_placeholders_prices.csv
+
+.netlify/
+ledger_state.json
+processed_emails.json
+seen_items.json
+web_app_deploy.zip
+_backups_archive/
