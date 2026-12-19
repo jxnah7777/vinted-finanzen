@@ -1,4 +1,5 @@
 import datetime, email, imaplib, json, os, re, urllib.error, urllib.parse, urllib.request
+import signal
 from email.header import decode_header
 
 IMAP_HOST = os.environ["IMAP_HOST"].strip()
@@ -77,9 +78,13 @@ def fetch_mailbox(owner, user, password):
         print(f"[{owner}] Uebersprungen (Mail-Secrets nicht gesetzt).", flush=True)
         return []
 
-    since_date = (datetime.date.today() - datetime.timedelta(days=2)).strftime("%d-%b-%Y")
+    since_date = (datetime.date.today() - datetime.timedelta(days=1)).strftime("%d-%b-%Y")
     print(f"[{owner}] Verbinde zu {IMAP_HOST} (seit {since_date})...", flush=True)
-    imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=12)
+    def _imap_alarm(signum, frame):
+            raise TimeoutError("IMAP mailbox timeout")
+        signal.signal(signal.SIGALRM, _imap_alarm)
+        signal.alarm(35)
+        imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=12)
     try:
         imap.login(user, password)
         imap.select("INBOX", readonly=True)
@@ -89,7 +94,7 @@ def fetch_mailbox(owner, user, password):
         print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)}", flush=True)
 
         entries = []
-        for msg_id in ids[-25:]:
+        for msg_id in ids[-10:]:
             # Schneller Header-Vorfilter vor vollem RFC822-Download
             typ, hdr_data = imap.fetch(msg_id, "(BODY.PEEK[HEADER.FIELDS (SUBJECT DATE)])")
             if typ != "OK" or not hdr_data or not hdr_data[0]:
@@ -116,6 +121,10 @@ def fetch_mailbox(owner, user, password):
         print(f"[{owner}] Warnung/Fehler beim IMAP-Sync: {exc}", flush=True)
         return []
     finally:
+        try:
+            signal.alarm(0)
+        except Exception:
+            pass
         try:
             imap.logout()
         except Exception:
