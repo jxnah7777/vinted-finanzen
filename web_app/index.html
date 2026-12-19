@@ -1121,6 +1121,18 @@ document.addEventListener('DOMContentLoaded', function() {
     window.fmtEur = function(n){ return Number(n) === 0.01 ? "offen" : origFmt(n); };
   }
 })();
+
+// missingPriceZeroFix: -0.01 Platzhalter bei missing_price_in_mail nicht in Ausgaben/Gewinn einrechnen
+(function(){
+  var origFmt = window.fmtEur;
+  if (typeof origFmt === "function") {
+    window.fmtEur = function(n){
+      var v = Number(n);
+      if (Math.abs(v + 0.01) < 0.0001 || Math.abs(v - 0.01) < 0.0001) return "offen";
+      return origFmt(n);
+    };
+  }
+})();
 </script>
 </body>
 </html>
