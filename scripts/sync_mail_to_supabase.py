@@ -81,7 +81,7 @@ def fetch_mailbox(owner, user, password):
     ids = data[0].split() if typ == "OK" and data[0] else []
     print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)}", flush=True)
 
-    entries = _dedupe_entries([])
+    entries = []
     for msg_id in ids[-10:]:
         typ, msg_data = imap.fetch(msg_id, "(RFC822)")
         if typ != "OK" or not msg_data or not msg_data[0]:
@@ -141,7 +141,7 @@ def main():
     }
 
     existing = load_existing_keys(headers)
-    new_entries = _dedupe_entries([])
+    new_entries = []
     seen_batch = set()
     for item in all_entries:
         k = norm_key(item)
