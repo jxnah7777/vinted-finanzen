@@ -72,7 +72,7 @@ def fetch_mailbox(owner, user, password):
 
     since_date = (datetime.date.today() - datetime.timedelta(days=1)).strftime("%d-%b-%Y")
     print(f"[{owner}] Verbinde zu {IMAP_HOST} (seit {since_date})...", flush=True)
-    imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=20)
+    imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=12)
     imap.login(user, password)
     imap.select("INBOX", readonly=True)
 
@@ -82,7 +82,7 @@ def fetch_mailbox(owner, user, password):
     print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)}", flush=True)
 
     entries = []
-    for msg_id in ids[-20:]:
+    for msg_id in ids[-10:]:
         typ, msg_data = imap.fetch(msg_id, "(RFC822)")
         if typ != "OK" or not msg_data or not msg_data[0]:
             continue
@@ -112,7 +112,7 @@ def load_existing_keys(headers):
     q = urllib.parse.urlencode({"select": "type,owner,date,title,amount", "limit": "2000"})
     req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/ledger_entries?{q}", headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with urllib.request.urlopen(req, timeout=12) as resp:
             rows = json.loads(resp.read().decode("utf-8"))
             return {norm_key(r) for r in rows}
     except urllib.error.HTTPError as e:
@@ -160,7 +160,7 @@ def main():
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with urllib.request.urlopen(req, timeout=12) as resp:
             print(f"Sync OK ({resp.status}) | Neu eingefuegt: {len(new_entries)} / Geprueft: {len(all_entries)}", flush=True)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
