@@ -973,19 +973,28 @@ window.ledgerLiveApi = {
             "Einnahmen: " + fmtEur(subSt.earned) + " • Ausgaben: " + fmtEur(subSt.spent);
         });
 
+      function parseDeDateTs(d) {
+        var m = String(d || "").trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+        var iso = Date.parse(String(d || ""));
+        return Number.isNaN(iso) ? 0 : iso;
+      }
         var filtered = byAcc
           .map(function (e, idx) { return { e: e, idx: idx }; })
           .filter(function (item) {
             var e = item.e;
-            if (fType !== "ALL") {
-              if (fType === "kauf" && !isBuy(e)) return false;
-              if (fType === "verkauf" && isBuy(e)) return false;
-            }
-            if (!q) return true;
-            var hay = [e.title || "", e.owner || "", e.date || "", e.type || ""].join(" ").toLowerCase();
-            return hay.indexOf(q) !== -1;
+            var okType = fType === "ALL" || e.type === fType;
+            var hay = (String(e.title || "") + " " + String(e.owner || "") + " " + String(e.date || "") + " " + String(e.type || "")).toLowerCase();
+            return okType && (!q || hay.indexOf(q) !== -1);
           })
-          .reverse();
+          .sort(function (a, b) {
+            var diff = parseDeDateTs(b.e && b.e.date) - parseDeDateTs(a.e && a.e.date);
+            if (diff !== 0) return diff;
+            var ca = Date.parse(String((a.e && a.e.created_at) || "")) || 0;
+            var cb = Date.parse(String((b.e && b.e.created_at) || "")) || 0;
+            if (cb !== ca) return cb - ca;
+            return b.idx - a.idx;
+          });
 
         var tbody = document.getElementById("rowsBody");
         tbody.innerHTML = "";
