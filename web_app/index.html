@@ -960,7 +960,7 @@
             "<td>" + esc(e.owner || "Jonah") + "</td>" +
             "<td>" + esc(e.title || "") + "</td>" +
             "<td>" + esc(e.date || "") + "</td>" +
-            "<td class=\"" + (buy ? "neg" : "pos") + "\" style=\"font-weight:700;\">" + (buy ? "-" : "+") + fmtEur(amt) + "</td>" +
+            "<td class=\"" + (e && e.missing_price_in_mail === true ? "muted" : (buy ? "neg" : "pos")) + "\" style=\"font-weight:700;\">" + (e && e.missing_price_in_mail === true ? "offen" : ((buy ? "-" : "+") + fmtEur(amt))) + "</td>" +
             "<td><button type=\"button\" class=\"del\" title=\"Löschen\" data-idx=\"" + idx + "\">✕</button></td>";
           tbody.appendChild(tr);
         });
@@ -1114,57 +1114,6 @@ document.addEventListener('DOMContentLoaded', function() {
   }).observe(tb, { childList: true });
 });
 
-// missingPriceClean: offene Mail-Kaeufe visuell als offen markieren
-(function(){
-  var origFmt = window.fmtEur;
-  if (typeof origFmt === "function") {
-    window.fmtEur = function(n){ return Number(n) === 0.01 ? "offen" : origFmt(n); };
-  }
-})();
-
-// missingPriceZeroFix: -0.01 Platzhalter bei missing_price_in_mail nicht in Ausgaben/Gewinn einrechnen
-(function(){
-  var origFmt = window.fmtEur;
-  if (typeof origFmt === "function") {
-    window.fmtEur = function(n){
-      var v = Number(n);
-      if (Math.abs(v + 0.01) < 0.0001 || Math.abs(v - 0.01) < 0.0001) return "offen";
-      return origFmt(n);
-    };
-  }
-})();
-
-// missingDomOffenFix: -0.01 EUR bei Zeilen mit "Preis fehlt in Mail" visuell als "offen" anzeigen
-(function(){
-  function applyOffenLabels(){
-    var rows = document.querySelectorAll("tr");
-    for (var i = 0; i < rows.length; i++) {
-      var tr = rows[i];
-      if (!tr.textContent || tr.textContent.indexOf("Preis fehlt in Mail") === -1) continue;
-      var cells = tr.querySelectorAll("td");
-      if (!cells.length) continue;
-      var amtCell = cells.length >= 5 ? cells[4] : cells[cells.length - 1];
-      var t = (amtCell.textContent || "").replace(/\s+/g, " ").trim();
-      if (t === "-0.01 ?" || t === "0.01 ?" || t === "-0,01 ?" || t === "0,01 ?") {
-        amtCell.textContent = "offen";
-        amtCell.title = "Preis fehlt in Mail";
-      }
-    }
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function(){
-      applyOffenLabels();
-      setTimeout(applyOffenLabels, 300);
-      setTimeout(applyOffenLabels, 1200);
-    });
-  } else {
-    applyOffenLabels();
-    setTimeout(applyOffenLabels, 300);
-    setTimeout(applyOffenLabels, 1200);
-  }
-  var obs = new MutationObserver(function(){ applyOffenLabels(); });
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-})();
 </script>
 </body>
 </html>
