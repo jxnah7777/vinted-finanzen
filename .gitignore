@@ -5,3 +5,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+_backups_web_app/
+_backups_archive/
+ledger.backup_*.json
+*.fixbak
+*.parser_bak
+*.vinted_fmt_bak*
+*.local_bak
+mats_placeholders_prices.csv
