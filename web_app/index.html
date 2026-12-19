@@ -847,7 +847,7 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "vinted_finance_ledger_live_v5";
+      var STORAGE_KEY = "vinted_finance_ledger_live_v6";
       var entries = [];
       var activeAccount = "ALL";
 
@@ -896,6 +896,7 @@
       function calcStats(list) {
         var buys = list.filter(isBuy);
         var sells = list.filter(function (e) { return !isBuy(e); });
+        var missingBuys = buys.filter(function (e) { return e && e.missing_price_in_mail === true; }).length;
         var spent = buys.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
         var earned = sells.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
         var profit = earned - spent;
@@ -1071,6 +1072,28 @@
 
       load();
     })();
-  </script>
+  
+// Kennzeichnung fuer Kaeufe ohne Preis in den E-Mails (z.B. 20 offene Mats-Kaeufe)
+window.isMissingMailPrice = function(entry) {
+  return Boolean(entry && entry.missing_price_in_mail === true);
+};
+document.addEventListener('DOMContentLoaded', function() {
+  var tb = document.getElementById('rowsBody');
+  if (!tb) return;
+  new MutationObserver(function() {
+    var cur = window.__lastLedgerEntries || [];
+    tb.querySelectorAll('tr').forEach(function(tr, i) {
+      var e = cur[i];
+      if (e && e.missing_price_in_mail === true && !tr.dataset.mailFlagged) {
+        tr.dataset.mailFlagged = '1';
+        var badge = document.createElement('span');
+        badge.textContent = 'Preis fehlt in Mail';
+        badge.style.cssText = 'margin-left:6px;padding:1px 6px;border-radius:999px;font-size:11px;background:#3a2e14;color:#ffd166;';
+        (tr.cells[1] || tr.cells[0] || tr).appendChild(badge);
+      }
+    });
+  }).observe(tb, { childList: true });
+});
+</script>
 </body>
 </html>
