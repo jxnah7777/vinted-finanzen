@@ -1,4 +1,4 @@
-﻿import datetime, email, imaplib, json, os, re, urllib.error, urllib.parse, urllib.request
+import datetime, email, imaplib, json, os, re, urllib.error, urllib.parse, urllib.request
 from email.header import decode_header
 
 IMAP_HOST = os.environ["IMAP_HOST"].strip()
@@ -70,11 +70,12 @@ def fetch_mailbox(owner, user, password):
         print(f"[{owner}] Uebersprungen (Mail-Secrets nicht gesetzt).")
         return []
 
-    since_date = (datetime.date.today() - datetime.timedelta(days=3)).strftime("%d-%b-%Y")
-    imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT)
+    since_date = (datetime.date.today() - datetime.timedelta(days=7)).strftime("%d-%b-%Y")
+    imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=30)
     imap.login(user, password)
-    imap.select("INBOX")
-    typ, data = imap.search(None, f'(SINCE "{since_date}")')
+    imap.select("INBOX", readonly=True)
+
+    typ, data = imap.search(None, f'(SINCE "{since_date}" TEXT "Vinted")')
     ids = data[0].split() if typ == "OK" and data[0] else []
 
     entries = []
@@ -91,7 +92,7 @@ def fetch_mailbox(owner, user, password):
         if item:
             entries.append(item)
     imap.logout()
-    print(f"[{owner}] Erkannte Vinted-Eintraege: {len(entries)}")
+    print(f"[{owner}] Erkannte Vinted-Eintraege: {len(entries)} (aus {len(ids)} Vinted-Mails)")
     return entries
 
 def norm_key(item):
@@ -108,7 +109,7 @@ def load_existing_keys(headers):
     q = urllib.parse.urlencode({"select": "type,owner,date,title,amount", "limit": "2000"})
     req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/ledger_entries?{q}", headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(req) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:
             rows = json.loads(resp.read().decode("utf-8"))
             return {norm_key(r) for r in rows}
     except urllib.error.HTTPError as e:
@@ -156,7 +157,7 @@ def main():
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req) as resp:
+        with urllib.request.urlopen(req, timeout=30) as resp:
             print(f"Sync OK ({resp.status}) | Neu eingefuegt: {len(new_entries)} / Geprueft: {len(all_entries)}")
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
