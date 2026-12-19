@@ -1133,6 +1133,38 @@ document.addEventListener('DOMContentLoaded', function() {
     };
   }
 })();
+
+// missingDomOffenFix: -0.01 EUR bei Zeilen mit "Preis fehlt in Mail" visuell als "offen" anzeigen
+(function(){
+  function applyOffenLabels(){
+    var rows = document.querySelectorAll("tr");
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      if (!tr.textContent || tr.textContent.indexOf("Preis fehlt in Mail") === -1) continue;
+      var cells = tr.querySelectorAll("td");
+      if (!cells.length) continue;
+      var amtCell = cells.length >= 5 ? cells[4] : cells[cells.length - 1];
+      var t = (amtCell.textContent || "").replace(/\s+/g, " ").trim();
+      if (t === "-0.01 ?" || t === "0.01 ?" || t === "-0,01 ?" || t === "0,01 ?") {
+        amtCell.textContent = "offen";
+        amtCell.title = "Preis fehlt in Mail";
+      }
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){
+      applyOffenLabels();
+      setTimeout(applyOffenLabels, 300);
+      setTimeout(applyOffenLabels, 1200);
+    });
+  } else {
+    applyOffenLabels();
+    setTimeout(applyOffenLabels, 300);
+    setTimeout(applyOffenLabels, 1200);
+  }
+  var obs = new MutationObserver(function(){ applyOffenLabels(); });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
 </script>
 </body>
 </html>
