@@ -4,7 +4,6 @@ on:
   push:
     branches: [ main ]
     paths:
-      - "ledger.json"
       - "web_app/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -26,29 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Stage web_app with latest ledger.json
+      - name: Stage web_app
         run: |
           rm -rf _site
           mkdir -p _site
           cp -r web_app/* _site/
-          cp ledger.json _site/ledger.json
-          python3 - <<'PY'
-          import json, re, pathlib
-          data = json.loads(pathlib.Path("ledger.json").read_text(encoding="utf-8"))
-          entries = data.get("entries", data) if isinstance(data, dict) else data
-          idx_path = pathlib.Path("_site/index.html")
-          if idx_path.exists():
-              html = idx_path.read_text(encoding="utf-8")
-              payload = json.dumps(entries, ensure_ascii=False)
-              html, n = re.subn(
-                  r'(<script id="embedded-ledger" type="application/json">).*?(</script>)',
-                  lambda m: m.group(1) + payload + m.group(2),
-                  html,
-                  flags=re.S,
-              )
-              if n:
-                  idx_path.write_text(html, encoding="utf-8")
-          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
