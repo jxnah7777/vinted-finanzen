@@ -1,5 +1,18 @@
-import datetime, email, imaplib, json, os, re, urllib.error, urllib.parse, urllib.request
+﻿import argparse, datetime, email, imaplib, json, os, re, urllib.error, urllib.parse, urllib.request
 from email.header import decode_header
+
+def load_dotenv_if_present(path=".env"):
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+load_dotenv_if_present()
 
 IMAP_HOST = os.environ["IMAP_HOST"].strip()
 IMAP_PORT = int(os.environ.get("IMAP_PORT", "993"))
@@ -40,14 +53,19 @@ def parse_vinted_mail(subject, body, mail_date, owner):
     combined = f"{subject} {body}".lower()
     if "vinted" not in combined:
         return None
-    if any(k in combined for k in ("verkauft", "auszahlung", "bestellung versenden", "sold")):
+
+    # Verkäufe zuerst prüfen, damit "Dein Artikel wurde gekauft!" nicht falsch als Kauf landet
+    sale_keys = ("verkauft", "auszahlung", "bestellung versenden", "geldbeutel", "sold", "payout")
+    buy_keys = ("bestellung bestätigt", "bezahlt", "purchased", "gekauft")
+
+    if any(k in combined for k in sale_keys):
         entry_type = "verkauf"
-    elif any(k in combined for k in ("gekauft", "bestellung bestätigt", "bezahlt", "purchased")):
+    elif any(k in combined for k in buy_keys):
         entry_type = "kauf"
     else:
         return None
 
-    m_amt = re.search(r"(\d+[.,]\d{2})\s*(?:€|eur)", combined)
+    m_amt = re.search(r"(?:€|eur\s*)?(\d+[.,]\d{2})\s*(?:€|eur)?", combined)
     if not m_amt:
         return None
     amount = round(float(m_amt.group(1).replace(",", ".")), 2)
@@ -65,24 +83,23 @@ def parse_vinted_mail(subject, body, mail_date, owner):
         "source": "email_auto",
     }
 
-def fetch_mailbox(owner, user, password):
+def fetch_mailbox(owner, user, password, days=7, limit=100):
     if not user or not password:
         print(f"[{owner}] Uebersprungen (Mail-Secrets nicht gesetzt).", flush=True)
         return []
 
-    since_date = (datetime.date.today() - datetime.timedelta(days=1)).strftime("%d-%b-%Y")
+    since_date = (datetime.date.today() - datetime.timedelta(days=days)).strftime("%d-%b-%Y")
     print(f"[{owner}] Verbinde zu {IMAP_HOST} (seit {since_date})...", flush=True)
     imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=12)
     imap.login(user, password)
     imap.select("INBOX", readonly=True)
 
-    # Nur Header/Absender nach "vinted" filtern -> um Welten schneller als TEXT
     typ, data = imap.search(None, f'(SINCE "{since_date}" FROM "vinted")')
     ids = data[0].split() if typ == "OK" and data[0] else []
     print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)}", flush=True)
 
     entries = []
-    for msg_id in ids[-10:]:
+    for msg_id in ids[-limit:]:
         typ, msg_data = imap.fetch(msg_id, "(RFC822)")
         if typ != "OK" or not msg_data or not msg_data[0]:
             continue
@@ -119,53 +136,49 @@ def load_existing_keys(headers):
         print("Warnung beim Laden bestehender Eintraege:", e.code, e.read().decode("utf-8", errors="replace"), flush=True)
         return set()
 
-def main():
-    accounts = [
-        ("Jonah", os.environ.get("IMAP_USER_JONAH", "").strip(), os.environ.get("IMAP_PASS_JONAH", "")),
-        ("Mats",  os.environ.get("IMAP_USER_MATS", "").strip(),  os.environ.get("IMAP_PASS_MATS", "")),
-    ]
-
-    all_entries = []
-    for owner, user, pw in accounts:
-        all_entries.extend(fetch_mailbox(owner, user, pw))
-
-    if not all_entries:
-        print("Keine neuen Vinted-Buchungen fuer Jonah oder Mats gefunden.", flush=True)
+def insert_entries(headers, rows):
+    if not rows:
         return
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/ledger_entries",
+        data=json.dumps(rows).encode("utf-8"),
+        headers={**headers, "Prefer": "return=minimal"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        resp.read()
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--days", type=int, default=7)
+    parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
 
     headers = {
         "apikey": SUPABASE_KEY,
         "Authorization": f"Bearer {SUPABASE_KEY}",
         "Content-Type": "application/json",
-        "Prefer": "return=minimal",
     }
 
     existing = load_existing_keys(headers)
-    new_entries = []
-    seen_batch = set()
-    for item in all_entries:
-        k = norm_key(item)
-        if k not in existing and k not in seen_batch:
-            seen_batch.add(k)
-            new_entries.append(item)
+    all_new = []
+    for owner, u_env, p_env in [
+        ("Jonah", "IMAP_USER_JONAH", "IMAP_PASS_JONAH"),
+        ("Mats", "IMAP_USER_MATS", "IMAP_PASS_MATS"),
+    ]:
+        fetched = fetch_mailbox(owner, os.environ.get(u_env, ""), os.environ.get(p_env, ""), days=args.days, limit=args.limit)
+        for item in fetched:
+            if norm_key(item) not in existing:
+                all_new.append(item)
+                existing.add(norm_key(item))
 
-    if not new_entries:
-        print(f"Alles aktuell (alle {len(all_entries)} Eintraege bereits vorhanden).", flush=True)
+    print(f"Neue Eintraege gesamt: {len(all_new)}", flush=True)
+    if args.dry_run:
+        print(json.dumps(all_new[:10], ensure_ascii=False, indent=2))
         return
-
-    req = urllib.request.Request(
-        f"{SUPABASE_URL}/rest/v1/ledger_entries",
-        data=json.dumps(new_entries, ensure_ascii=False).encode("utf-8"),
-        headers=headers,
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            print(f"Sync OK ({resp.status}) | Neu eingefuegt: {len(new_entries)} / Geprueft: {len(all_entries)}", flush=True)
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
-        print(f"Supabase Fehler {e.code}: {body}", flush=True)
-        raise
+    insert_entries(headers, all_new)
+    print("Sync abgeschlossen.", flush=True)
 
 if __name__ == "__main__":
     main()
