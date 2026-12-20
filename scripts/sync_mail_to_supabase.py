@@ -80,9 +80,9 @@ def parse_vinted_mail(subject, body, mail_date, owner):
         "online frankierung", "zahlung bestätigt", "receipt for", "order confirmed", "purchased"
     )
     sale_s = (
-        "wurde verkauft", "artikel verkauft", "verkauft", "auszahlung", "ausgezahlt",
-        "geldbeutel", "gutgeschrieben", "bestellung versenden", "versandschein",
-        "item sold", "payout", "sold"
+        "dein artikel wurde gekauft", "wurde verkauft", "artikel verkauft", "verkauft",
+        "shipping label", "auszahlung", "ausgezahlt", "geldbeutel", "gutgeschrieben",
+        "bestellung versenden", "versandschein", "item sold", "payout", "sold"
     )
 
     # Klare Kaufbelege zuerst, damit "Beleg" nicht kippt
@@ -228,3 +228,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
