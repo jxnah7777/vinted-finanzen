@@ -54,7 +54,6 @@ def parse_vinted_mail(subject, body, mail_date, owner):
     if "vinted" not in combined:
         return None
 
-    # Verkäufe zuerst prüfen, damit "Dein Artikel wurde gekauft!" nicht falsch als Kauf landet
     sale_keys = ("verkauft", "auszahlung", "bestellung versenden", "geldbeutel", "sold", "payout")
     buy_keys = ("bestellung bestätigt", "bezahlt", "purchased", "gekauft")
 
@@ -90,17 +89,22 @@ def fetch_mailbox(owner, user, password, days=3, limit=30):
 
     since_date = (datetime.date.today() - datetime.timedelta(days=days)).strftime("%d-%b-%Y")
     print(f"[{owner}] Verbinde zu {IMAP_HOST} (seit {since_date})...", flush=True)
-    imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=12)
+    imap = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=15)
     imap.login(user, password)
     imap.select("INBOX", readonly=True)
 
     typ, data = imap.search(None, f'(SINCE "{since_date}" FROM "vinted")')
     ids = data[0].split() if typ == "OK" and data[0] else []
-    print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)}", flush=True)
+    selected = ids[-limit:]
+    print(f"[{owner}] Gefundene Vinted-Mails: {len(ids)} (verarbeite {len(selected)})", flush=True)
 
     entries = []
-    for msg_id in ids[-limit:]:
-        typ, msg_data = imap.fetch(msg_id, "(RFC822)")
+    for idx, msg_id in enumerate(selected, start=1):
+        try:
+            typ, msg_data = imap.fetch(msg_id, "(RFC822)")
+        except Exception as e:
+            print(f"[{owner}] Fetch-Fehler bei Mail {idx}/{len(selected)}: {e}", flush=True)
+            continue
         if typ != "OK" or not msg_data or not msg_data[0]:
             continue
         msg = email.message_from_bytes(msg_data[0][1])
@@ -111,7 +115,12 @@ def fetch_mailbox(owner, user, password, days=3, limit=30):
         item = parse_vinted_mail(subject, body, mail_date, owner)
         if item:
             entries.append(item)
-    imap.logout()
+        if idx % 10 == 0 or idx == len(selected):
+            print(f"[{owner}] Fortschritt: {idx}/{len(selected)} Mails geprueft", flush=True)
+    try:
+        imap.logout()
+    except Exception:
+        pass
     print(f"[{owner}] Erkannte Vinted-Eintraege: {len(entries)}", flush=True)
     return entries
 
@@ -129,7 +138,7 @@ def load_existing_keys(headers):
     q = urllib.parse.urlencode({"select": "type,owner,date,title,amount", "limit": "2000"})
     req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/ledger_entries?{q}", headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, timeout=15) as resp:
             rows = json.loads(resp.read().decode("utf-8"))
             return {norm_key(r) for r in rows}
     except urllib.error.HTTPError as e:
@@ -145,7 +154,7 @@ def insert_entries(headers, rows):
         headers={**headers, "Prefer": "return=minimal"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         resp.read()
 
 def main():
@@ -162,24 +171,26 @@ def main():
     }
 
     existing = load_existing_keys(headers)
-    all_new = []
+    total_inserted = 0
+
     for owner, u_env, p_env in [
         ("Jonah", "IMAP_USER_JONAH", "IMAP_PASS_JONAH"),
         ("Mats", "IMAP_USER_MATS", "IMAP_PASS_MATS"),
     ]:
         fetched = fetch_mailbox(owner, os.environ.get(u_env, ""), os.environ.get(p_env, ""), days=args.days, limit=args.limit)
+        owner_new = []
         for item in fetched:
-            if norm_key(item) not in existing:
-                all_new.append(item)
-                existing.add(norm_key(item))
+            k = norm_key(item)
+            if k not in existing:
+                owner_new.append(item)
+                existing.add(k)
+        print(f"[{owner}] Neue Eintraege: {len(owner_new)}", flush=True)
+        if not args.dry_run and owner_new:
+            insert_entries(headers, owner_new)
+            total_inserted += len(owner_new)
+            print(f"[{owner}] In Supabase gespeichert.", flush=True)
 
-    print(f"Neue Eintraege gesamt: {len(all_new)}", flush=True)
-    if args.dry_run:
-        print(json.dumps(all_new[:10], ensure_ascii=False, indent=2))
-        return
-    insert_entries(headers, all_new)
-    print("Sync abgeschlossen.", flush=True)
+    print(f"Sync abgeschlossen. Neu eingefuegt gesamt: {total_inserted}", flush=True)
 
 if __name__ == "__main__":
     main()
-
