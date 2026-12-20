@@ -83,7 +83,7 @@ def parse_vinted_mail(subject, body, mail_date, owner):
         "source": "email_auto",
     }
 
-def fetch_mailbox(owner, user, password, days=7, limit=100):
+def fetch_mailbox(owner, user, password, days=3, limit=30):
     if not user or not password:
         print(f"[{owner}] Uebersprungen (Mail-Secrets nicht gesetzt).", flush=True)
         return []
@@ -150,8 +150,8 @@ def insert_entries(headers, rows):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--days", type=int, default=7)
-    parser.add_argument("--limit", type=int, default=100)
+    parser.add_argument("--days", type=int, default=3)
+    parser.add_argument("--limit", type=int, default=30)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -182,3 +182,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
