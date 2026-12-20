@@ -6,6 +6,16 @@ IMAP_PORT = int(os.environ.get("IMAP_PORT", "993"))
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SUPABASE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
 
+BUY_HINTS = (
+    "beleg für", "dein beleg", "bestellung bestätigt", "kauf bestätigt",
+    "online frankierung", "zahlung bestätigt", "receipt for", "order confirmed", "purchased"
+)
+SALE_HINTS = (
+    "dein artikel wurde gekauft", "wurde verkauft", "artikel verkauft", "verkauft",
+    "shipping label", "auszahlung", "ausgezahlt", "geldbeutel", "gutgeschrieben",
+    "bestellung versenden", "versandschein", "item sold", "payout", "sold"
+)
+
 def decode_mime(val):
     if not val:
         return ""
@@ -39,7 +49,6 @@ def extract_text(msg):
 def extract_amount(subject, body, entry_type):
     subj_l = subject.lower()
     body_l = body.lower()
-    # Erst im Betreff nach Euro-Betrag suchen
     for pat in (r"(\d+[.,]\d{2})\s*(?:€|eur)", r"(?:€|eur)\s*(\d+[.,]\d{2})"):
         m = re.search(pat, subj_l)
         if m:
@@ -47,7 +56,6 @@ def extract_amount(subject, body, entry_type):
             if 0.1 <= val <= 5000:
                 return val
 
-    # Im Text gezielt nach Typ-Naehe suchen
     hints = (
         ("auszahlung|gutgeschrieben|verkauf|verdient|geldbeutel|gesamt|summe",)
         if entry_type == "verkauf"
@@ -62,12 +70,17 @@ def extract_amount(subject, body, entry_type):
             if re.search(h, ctx):
                 return val
 
-    # Fallback: erster sinnvoller Euro-Betrag
     for m in re.finditer(r"(\d+[.,]\d{2})\s*(?:€|eur)|(?:€|eur)\s*(\d+[.,]\d{2})", body_l):
         val = round(float((m.group(1) or m.group(2)).replace(",", ".")), 2)
         if 0.1 <= val <= 5000:
             return val
     return None
+
+def subject_looks_relevant(subject):
+    s = subject.lower()
+    if "wurde reduziert" in s or "neues angebot" in s or "bewertet hat" in s:
+        return False
+    return any(p in s for p in BUY_HINTS + SALE_HINTS) or "vinted" in s or "frankierung" in s
 
 def parse_vinted_mail(subject, body, mail_date, owner):
     s = subject.lower()
@@ -75,20 +88,9 @@ def parse_vinted_mail(subject, body, mail_date, owner):
     if "vinted" not in s and "vinted" not in b and "frankierung" not in s:
         return None, None
 
-    buy_s = (
-        "beleg für", "dein beleg", "bestellung bestätigt", "kauf bestätigt",
-        "online frankierung", "zahlung bestätigt", "receipt for", "order confirmed", "purchased"
-    )
-    sale_s = (
-        "dein artikel wurde gekauft", "wurde verkauft", "artikel verkauft", "verkauft",
-        "shipping label", "auszahlung", "ausgezahlt", "geldbeutel", "gutgeschrieben",
-        "bestellung versenden", "versandschein", "item sold", "payout", "sold"
-    )
-
-    # Klare Kaufbelege zuerst, damit "Beleg" nicht kippt
-    if any(p in s for p in buy_s) and "verkauft" not in s and "auszahlung" not in s:
+    if any(p in s for p in BUY_HINTS) and "verkauft" not in s and "auszahlung" not in s:
         entry_type = "kauf"
-    elif any(p in s for p in sale_s):
+    elif any(p in s for p in SALE_HINTS):
         entry_type = "verkauf"
     elif "dein beleg für" in b or "online frankierung" in b:
         entry_type = "kauf"
@@ -135,6 +137,21 @@ def fetch_mailbox(owner, user, password, days=0, offset=0, limit=40):
     entries, skipped = [], []
     for idx, msg_id in enumerate(selected, start=1):
         try:
+            typ, hdr_data = imap.fetch(msg_id, "(BODY.PEEK[HEADER.FIELDS (SUBJECT DATE)])")
+        except Exception as e:
+            print(f"[{owner}] Header-Fehler {idx}: {e}", flush=True)
+            continue
+        if typ != "OK" or not hdr_data or not hdr_data[0]:
+            continue
+        hdr_msg = email.message_from_bytes(hdr_data[0][1])
+        subject = decode_mime(hdr_msg.get("Subject"))
+        dt = email.utils.parsedate_to_datetime(hdr_msg.get("Date")) if hdr_msg.get("Date") else None
+        if not dt or not subject_looks_relevant(subject):
+            if subject and len(skipped) < 15:
+                skipped.append(subject)
+            continue
+
+        try:
             typ, msg_data = imap.fetch(msg_id, "(BODY.PEEK[])")
         except Exception as e:
             print(f"[{owner}] Fetch-Fehler {idx}: {e}", flush=True)
@@ -142,11 +159,7 @@ def fetch_mailbox(owner, user, password, days=0, offset=0, limit=40):
         if typ != "OK" or not msg_data or not msg_data[0]:
             continue
         msg = email.message_from_bytes(msg_data[0][1])
-        subject = decode_mime(msg.get("Subject"))
         body = extract_text(msg)
-        dt = email.utils.parsedate_to_datetime(msg.get("Date")) if msg.get("Date") else None
-        if not dt:
-            continue
         item, reason = parse_vinted_mail(subject, body, dt.strftime("%d.%m.%Y"), owner)
         if item:
             entries.append(item)
@@ -228,4 +241,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
