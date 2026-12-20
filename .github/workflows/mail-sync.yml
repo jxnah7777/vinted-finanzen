@@ -40,4 +40,5 @@ jobs:
           IMAP_PASS_MATS: ${{ secrets.IMAP_PASS_MATS }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python scripts/sync_mail_to_supabase.py --owner Mats --days 14 --limit 60
+        run: python scripts/sync_mail_to_supabase.py --owner Mats --days 7 --limit 25
+
